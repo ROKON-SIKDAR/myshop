@@ -1,0 +1,1225 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Sale | MyShop</title>
+
+    <link rel="stylesheet" href="{% static 'css/new_sale.css' %}">
+
+    <!-- Mobile Camera Barcode Scanner -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+
+<body>
+
+<div class="sale-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h1>New Sale</h1>
+            <p>Create customer invoice</p>
+        </div>
+
+        <a href="{% url 'index' %}" class="back-btn">← Dashboard</a>
+    </div>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" id="saleForm">
+        {% csrf_token %}
+
+        <!-- CUSTOMER -->
+        <div class="card">
+
+            <h2>Customer Information</h2>
+
+            <div class="customer-search-area">
+
+                <label>Search Customer</label>
+
+                <input
+                    type="text"
+                    id="customerSearch"
+                    placeholder="Search customer name..."
+                    autocomplete="off"
+                >
+
+                <div id="customerResults" class="search-results"></div>
+
+                <input type="hidden" name="customer" id="customerId">
+
+                <div class="selected-customer" id="selectedCustomer">
+                    Walk-in Customer
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PRODUCTS -->
+        <div class="card">
+
+            <div class="section-header">
+                <div>
+                    <h2>Sale Products</h2>
+                    <p>Search products or scan barcode</p>
+                </div>
+            </div>
+
+
+            <!-- BARCODE SCANNER -->
+            <div class="barcode-box">
+
+                <label>Barcode Scanner</label>
+
+                <div class="barcode-input-area">
+
+                    <span class="scanner-icon">▦</span>
+
+                    <input
+                        type="text"
+                        id="barcodeSearch"
+                        placeholder="Scan barcode here..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        id="focusScanner"
+                        class="scanner-btn"
+                        title="Focus scanner"
+                    >
+                        ▦
+                    </button>
+
+                </div>
+
+                <div class="scanner-actions">
+
+                    <button
+                        type="button"
+                        id="startCamera"
+                        class="camera-btn"
+                    >
+                        <span>📷</span> Open Mobile Camera
+                    </button>
+
+                    <button
+                        type="button"
+                        id="stopCamera"
+                        class="stop-camera-btn"
+                        hidden
+                    >
+                        Stop Camera
+                    </button>
+
+                </div>
+
+                <small>
+                    USB / Bluetooth scanner: scan and press Enter.
+                    Mobile camera: scan automatically.
+                </small>
+
+                <!-- CAMERA AREA -->
+                <div id="cameraPanel" class="camera-panel" hidden>
+
+                    <div class="camera-header">
+                        <strong>Barcode Camera Scanner</strong>
+                        <span id="cameraStatus">Starting camera...</span>
+                    </div>
+
+                    <div id="reader"></div>
+
+                    <p class="camera-help">
+                        Hold the barcode clearly in front of your camera.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRODUCT TABLE -->
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product Search</th>
+                            <th>Stock</th>
+                            <th>Quantity</th>
+                            <th>Sale Price</th>
+                            <th>Discount</th>
+                            <th>Subtotal</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productRows"></tbody>
+
+                </table>
+
+                <div id="emptyMessage" class="empty-message">
+                    Search or scan a product to start sale.
+                </div> <br> <br><br><br><br><br><br><br>
+
+            </div>
+
+
+            <!-- ADD PRODUCT -->
+            <div class="add-product-area">
+
+                <button type="button" id="addProduct" class="add-btn">
+                    + Add Product
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYMENT -->
+        <div class="card">
+
+            <h2>Payment Information</h2>
+
+            <div class="payment-grid">
+
+                <div class="payment-box">
+                    <label>Subtotal</label>
+                    <input type="text" id="subtotal" value="0.00" readonly>
+                </div>
+
+                <div class="payment-box">
+                    <label>Invoice Discount</label>
+                    <input
+                        type="number"
+                        name="discount"
+                        id="invoiceDiscount"
+                        value="0"
+                        min="0"
+                        step="0.01"
+                    >
+                </div>
+
+                <div class="payment-box">
+                    <label>Total Amount</label>
+                    <input type="text" id="totalAmount" value="0.00" readonly>
+                </div>
+
+                <div class="payment-box">
+                    <label>Paid Amount</label>
+                    <input
+                        type="number"
+                        name="paid_amount"
+                        id="paidAmount"
+                        value="0"
+                        min="0"
+                        step="0.01"
+                    >
+                </div>
+
+                <div class="payment-box due-box">
+                    <label>Due Amount</label>
+                    <input type="text" id="dueAmount" value="0.00" readonly>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SUBMIT -->
+        <div class="submit-section">
+
+            <button type="submit" class="submit-btn">
+                Complete Sale
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- CUSTOMER DATA -->
+<div id="customerData" hidden>
+
+    {% for item in customer_obj %}
+
+        <div
+            class="customer-item"
+            data-id="{{ item.id }}"
+            data-name="{{ item.name|escape }}"
+        ></div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- PRODUCT DATA -->
+<div id="productData" hidden>
+
+    {% for product in products %}
+
+        <div
+            class="product-item"
+            data-id="{{ product.id }}"
+            data-name="{{ product.name|escape }}"
+            data-brand="{{ product.brand|default:''|escape }}"
+            data-barcode="{{ product.barcode|default:''|escape }}"
+            data-price="{{ product.sale_price }}"
+            data-stock="{{ product.quantity }}"
+        ></div>
+
+    {% endfor %}
+
+</div>
+
+
+<script>
+
+// =================================
+// ELEMENTS
+// =================================
+
+const productRows = document.getElementById('productRows');
+
+const customerSearch = document.getElementById('customerSearch');
+
+const customerResults = document.getElementById('customerResults');
+
+const customerId = document.getElementById('customerId');
+
+const selectedCustomer = document.getElementById('selectedCustomer');
+
+const barcodeSearch = document.getElementById('barcodeSearch');
+
+const invoiceDiscount = document.getElementById('invoiceDiscount');
+
+const paidAmount = document.getElementById('paidAmount');
+
+const saleForm = document.getElementById('saleForm');
+
+const emptyMessage = document.getElementById('emptyMessage');
+
+const cameraPanel = document.getElementById('cameraPanel');
+
+const cameraStatus = document.getElementById('cameraStatus');
+
+const startCameraBtn = document.getElementById('startCamera');
+
+const stopCameraBtn = document.getElementById('stopCamera');
+
+
+// =================================
+// CUSTOMER DATA
+// =================================
+
+const customers = Array.from(
+    document.querySelectorAll('#customerData .customer-item')
+).map(function(item) {
+
+    return {
+        id: item.dataset.id,
+        name: item.dataset.name
+    };
+
+});
+
+
+// =================================
+// PRODUCT DATA
+// =================================
+
+const products = Array.from(
+    document.querySelectorAll('#productData .product-item')
+).map(function(item) {
+
+    return {
+        id: item.dataset.id,
+        name: item.dataset.name,
+        brand: item.dataset.brand,
+        barcode: item.dataset.barcode,
+        price: Number(item.dataset.price),
+        stock: Number(item.dataset.stock)
+    };
+
+});
+
+
+// =================================
+// CUSTOMER SEARCH
+// =================================
+
+customerSearch.addEventListener('input', function() {
+
+    customerId.value = '';
+
+    selectedCustomer.textContent = 'Walk-in Customer';
+
+    const search = this.value.trim().toLowerCase();
+
+    customerResults.innerHTML = '';
+
+    if (!search) {
+        customerResults.style.display = 'none';
+        return;
+    }
+
+    const matched = customers.filter(function(item) {
+
+        return item.name.toLowerCase().includes(search);
+
+    });
+
+    customerResults.style.display = 'block';
+
+    if (matched.length === 0) {
+        customerResults.textContent = 'No customer found';
+        return;
+    }
+
+    matched.forEach(function(customer) {
+
+        const result = document.createElement('div');
+
+        result.className = 'result-item';
+
+        result.textContent = customer.name;
+
+        result.addEventListener('click', function() {
+
+            customerId.value = customer.id;
+
+            customerSearch.value = customer.name;
+
+            selectedCustomer.textContent = 'Selected: ' + customer.name;
+
+            customerResults.style.display = 'none';
+
+        });
+
+        customerResults.appendChild(result);
+
+    });
+
+});
+
+
+// =================================
+// ADD PRODUCT ROW
+// =================================
+
+function addProductRow() {
+
+    const row = document.createElement('tr');
+
+    row.className = 'product-row';
+
+    row.innerHTML = `
+
+        <td>
+
+            <div class="search-area">
+
+                <input
+                    type="text"
+                    class="product-search"
+                    placeholder="Search product..."
+                    autocomplete="off"
+                >
+
+                <div class="search-results product-results"></div>
+
+                <input
+                    type="hidden"
+                    name="product"
+                    class="product-id"
+                >
+
+                <small class="selected-product"></small>
+
+            </div>
+
+        </td>
+
+        <td>
+            <span class="stock-value">0</span>
+        </td>
+
+        <td>
+            <input
+                type="number"
+                name="quantity"
+                class="quantity"
+                value="1"
+                min="1"
+                step="1"
+                required
+            >
+        </td>
+
+        <td>
+            <input
+                type="number"
+                name="sale_price"
+                class="sale-price"
+                value="0"
+                min="0"
+                step="0.01"
+                required
+            >
+        </td>
+
+        <td>
+            <input
+                type="number"
+                name="discount_list"
+                class="item-discount"
+                value="0"
+                min="0"
+                step="0.01"
+            >
+        </td>
+
+        <td>
+            <span class="row-subtotal">0.00</span>
+        </td>
+
+        <td>
+            <button type="button" class="remove-btn">✕</button>
+        </td>
+
+    `;
+
+    productRows.appendChild(row);
+
+    emptyMessage.style.display = 'none';
+
+    return row;
+
+}
+
+
+// =================================
+// SELECT PRODUCT
+// =================================
+
+function selectProduct(row, product) {
+
+    if (product.stock <= 0) {
+
+        alert('Product out of stock!');
+
+        return false;
+
+    }
+
+    row.querySelector('.product-id').value = product.id;
+
+    row.querySelector('.product-search').value = product.name;
+
+    row.querySelector('.selected-product').textContent =
+        product.brand || '';
+
+    row.querySelector('.stock-value').textContent = product.stock;
+
+    row.querySelector('.quantity').max = product.stock;
+
+    row.querySelector('.sale-price').value = product.price.toFixed(2);
+
+    row.querySelector('.product-results').style.display = 'none';
+
+    calculateTotal();
+
+    return true;
+
+}
+
+
+// =================================
+// AUTO FOCUS NEXT ROW
+// =================================
+
+function focusNextRow() {
+
+    const row = addProductRow();
+
+    row.querySelector('.product-search').focus();
+
+}
+
+
+// =================================
+// ADD SCANNED PRODUCT
+// =================================
+
+function addProductToSale(product) {
+
+    if (product.stock <= 0) {
+
+        alert('Product out of stock!');
+
+        return false;
+
+    }
+
+    let existingRow = null;
+
+    const rows = productRows.querySelectorAll('.product-row');
+
+    rows.forEach(function(row) {
+
+        if (row.querySelector('.product-id').value === product.id) {
+
+            existingRow = row;
+
+        }
+
+    });
+
+
+    if (existingRow) {
+
+        const quantityInput = existingRow.querySelector('.quantity');
+
+        const quantity = Number(quantityInput.value) || 0;
+
+        if (quantity + 1 > product.stock) {
+
+            alert('Not enough stock!');
+
+            return false;
+
+        }
+
+        quantityInput.value = quantity + 1;
+
+    } else {
+
+        let emptyRow = null;
+
+        rows.forEach(function(row) {
+
+            if (
+                !emptyRow &&
+                !row.querySelector('.product-id').value
+            ) {
+
+                emptyRow = row;
+
+            }
+
+        });
+
+        if (!emptyRow) {
+
+            emptyRow = addProductRow();
+
+        }
+
+        if (!selectProduct(emptyRow, product)) {
+
+            return false;
+
+        }
+
+    }
+
+    calculateTotal();
+
+    // Prepare next empty row
+    focusNextRow();
+
+    return true;
+
+}
+
+
+// =================================
+// PRODUCT SEARCH
+// =================================
+
+productRows.addEventListener('input', function(event) {
+
+    const input = event.target;
+
+    if (input.classList.contains('product-search')) {
+
+        const row = input.closest('.product-row');
+
+        const results = row.querySelector('.product-results');
+
+        row.querySelector('.product-id').value = '';
+
+        row.querySelector('.selected-product').textContent = '';
+
+        row.querySelector('.stock-value').textContent = '0';
+
+        row.querySelector('.sale-price').value = '0';
+
+        results.innerHTML = '';
+
+        const search = input.value.trim().toLowerCase();
+
+        if (!search) {
+
+            results.style.display = 'none';
+
+            calculateTotal();
+
+            return;
+
+        }
+
+        const matched = products.filter(function(product) {
+
+            return (
+
+                product.name.toLowerCase().includes(search) ||
+
+                product.brand.toLowerCase().includes(search) ||
+
+                product.barcode.toLowerCase() === search
+
+            );
+
+        });
+
+        results.style.display = 'block';
+
+        if (matched.length === 0) {
+
+            results.textContent = 'No product found';
+
+            return;
+
+        }
+
+        matched.forEach(function(product) {
+
+            const result = document.createElement('div');
+
+            result.className = 'result-item';
+
+            result.textContent =
+                product.name +
+                ' | Stock: ' + product.stock +
+                ' | Price: ' + product.price;
+
+            result.addEventListener('click', function() {
+
+                selectProduct(row, product);
+
+            });
+
+            results.appendChild(result);
+
+        });
+
+    }
+
+
+    if (
+
+        input.classList.contains('quantity') ||
+
+        input.classList.contains('sale-price') ||
+
+        input.classList.contains('item-discount')
+
+    ) {
+
+        calculateTotal();
+
+    }
+
+});
+
+
+// =================================
+// ADD PRODUCT BUTTON
+// =================================
+
+document.getElementById('addProduct').addEventListener('click', function() {
+
+    const row = addProductRow();
+
+    row.querySelector('.product-search').focus();
+
+});
+
+
+
+// =================================
+// USB / BLUETOOTH BARCODE SCANNER
+// =================================
+
+barcodeSearch.addEventListener('keydown', function(event) {
+
+    if (event.key !== 'Enter') {
+        return;
+    }
+
+    event.preventDefault();
+
+    const barcode = this.value.trim();
+
+    if (!barcode) {
+        return;
+    }
+
+    scanBarcode(barcode);
+
+    // Clear barcode input
+    this.value = '';
+
+    // Keep scanner input focused
+    this.focus();
+
+});
+
+
+ // =================================
+ // SCAN BARCODE
+ // =================================
+
+function scanBarcode(barcode) {
+
+    // Find product by barcode
+    const product = products.find(function(item) {
+
+        return (
+            item.barcode.trim() === barcode.trim()
+        );
+
+    });
+
+
+    // If product not found
+    if (!product) {
+
+        alert('Barcode not found: ' + barcode);
+
+        barcodeSearch.value = '';
+
+        barcodeSearch.focus();
+
+        return false;
+
+    }
+
+
+    // Add product to sale
+    const success = addProductToSale(product);
+
+
+    // Clear barcode input after scan
+    if (success) {
+
+        barcodeSearch.value = '';
+
+        barcodeSearch.focus();
+
+    }
+
+    return success;
+
+}
+
+// =================================
+// SCANNER FOCUS BUTTON
+// =================================
+
+document.getElementById('focusScanner').addEventListener('click', function() {
+
+    barcodeSearch.focus();
+
+});
+
+
+
+// SCANNER FOCUS
+
+document.getElementById('focusScanner').addEventListener('click', function() {
+
+    barcodeSearch.focus();
+
+});
+
+
+// =================================
+// MOBILE CAMERA SCANNER
+// =================================
+
+let html5QrCode = null;
+
+let cameraRunning = false;
+
+let lastCameraBarcode = '';
+
+let lastCameraScanTime = 0;
+
+
+// OPEN CAMERA
+
+startCameraBtn.addEventListener('click', async function() {
+
+    if (cameraRunning) {
+        return;
+    }
+
+    if (typeof Html5Qrcode === 'undefined') {
+
+        alert('Camera scanner library could not load. Check internet connection.');
+
+        return;
+
+    }
+
+    cameraPanel.hidden = false;
+
+    startCameraBtn.disabled = true;
+
+    cameraStatus.textContent = 'Starting camera...';
+
+    html5QrCode = new Html5Qrcode('reader');
+
+    try {
+
+        await html5QrCode.start(
+
+            { facingMode: 'environment' },
+
+            {
+                fps: 10,
+
+                qrbox: {
+                    width: 280,
+                    height: 150
+                },
+
+                aspectRatio: 1.5
+
+            },
+
+            function(decodedText) {
+
+                const barcode = decodedText.trim();
+
+                if (!barcode) {
+                    return;
+                }
+
+                const now = Date.now();
+
+                // Avoid duplicate scanning of same barcode
+                if (
+                    barcode === lastCameraBarcode &&
+                    now - lastCameraScanTime < 1500
+                ) {
+
+                    return;
+
+                }
+
+                lastCameraBarcode = barcode;
+
+                lastCameraScanTime = now;
+
+                barcodeSearch.value = barcode;
+
+                scanBarcode(barcode);
+
+                barcodeSearch.value = '';
+
+                cameraStatus.textContent = 'Scanned: ' + barcode;
+
+            },
+
+            function(errorMessage) {
+
+                // Normal camera scanning errors are ignored.
+
+            }
+
+        );
+
+        cameraRunning = true;
+
+        cameraStatus.textContent = 'Camera running - Ready to scan';
+
+        stopCameraBtn.hidden = false;
+
+    } catch (error) {
+
+        cameraPanel.hidden = true;
+
+        alert(
+            'Unable to open camera. Please allow camera permission and use HTTPS.'
+        );
+
+        console.error(error);
+
+    }
+
+    startCameraBtn.disabled = false;
+
+});
+
+
+// STOP CAMERA
+
+stopCameraBtn.addEventListener('click', async function() {
+
+    await stopCamera();
+
+});
+
+
+async function stopCamera() {
+
+    if (html5QrCode && cameraRunning) {
+
+        try {
+
+            await html5QrCode.stop();
+
+            html5QrCode.clear();
+
+        } catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+    cameraRunning = false;
+
+    html5QrCode = null;
+
+    cameraPanel.hidden = true;
+
+    stopCameraBtn.hidden = true;
+
+    startCameraBtn.disabled = false;
+
+    cameraStatus.textContent = 'Camera stopped';
+
+}
+
+
+// =================================
+// REMOVE PRODUCT ROW
+// =================================
+
+productRows.addEventListener('click', function(event) {
+
+    if (event.target.classList.contains('remove-btn')) {
+
+        event.target.closest('.product-row').remove();
+
+        if (productRows.children.length === 0) {
+
+            emptyMessage.style.display = 'block';
+
+        }
+
+        calculateTotal();
+
+    }
+
+});
+
+
+// =================================
+// CALCULATE TOTAL
+// =================================
+
+function calculateTotal() {
+
+    let subtotal = 0;
+
+    const rows = productRows.querySelectorAll('.product-row');
+
+    rows.forEach(function(row) {
+
+        const quantity = Number(row.querySelector('.quantity').value) || 0;
+
+        const price = Number(row.querySelector('.sale-price').value) || 0;
+
+        const discount = Number(row.querySelector('.item-discount').value) || 0;
+
+        const rowTotal = (quantity * price) - discount;
+
+        row.querySelector('.row-subtotal').textContent =
+            rowTotal.toFixed(2);
+
+        subtotal += rowTotal;
+
+    });
+
+    const discount = Number(invoiceDiscount.value) || 0;
+
+    const total = subtotal - discount;
+
+    const paid = Number(paidAmount.value) || 0;
+
+    const due = total - paid;
+
+    document.getElementById('subtotal').value = subtotal.toFixed(2);
+
+    document.getElementById('totalAmount').value = total.toFixed(2);
+
+    document.getElementById('dueAmount').value = due.toFixed(2);
+
+}
+
+
+invoiceDiscount.addEventListener('input', calculateTotal);
+
+paidAmount.addEventListener('input', calculateTotal);
+
+
+// =================================
+// FORM VALIDATION
+// =================================
+
+saleForm.addEventListener('submit', async function(event) {
+
+    const rows = Array.from(
+        productRows.querySelectorAll('.product-row')
+    );
+
+    // Remove untouched empty rows
+    rows.forEach(function(row) {
+
+        const productId = row.querySelector('.product-id').value;
+
+        const search = row.querySelector('.product-search').value.trim();
+
+        if (!productId && !search) {
+
+            row.remove();
+
+        }
+
+    });
+
+    const remainingRows = productRows.querySelectorAll('.product-row');
+
+    let invalid = remainingRows.length === 0;
+
+    remainingRows.forEach(function(row) {
+
+        const productId = row.querySelector('.product-id').value;
+
+        const product = products.find(function(item) {
+
+            return item.id === productId;
+
+        });
+
+        const quantity = Number(row.querySelector('.quantity').value);
+
+        const price = Number(row.querySelector('.sale-price').value);
+
+        const itemDiscount = Number(row.querySelector('.item-discount').value);
+
+        if (
+
+            !product ||
+
+            !Number.isInteger(quantity) ||
+
+            quantity <= 0 ||
+
+            quantity > product.stock ||
+
+            !Number.isFinite(price) ||
+
+            price < 0 ||
+
+            !Number.isFinite(itemDiscount) ||
+
+            itemDiscount < 0 ||
+
+            itemDiscount > quantity * price
+
+        ) {
+
+            invalid = true;
+
+        }
+
+    });
+
+    const subtotal = Number(document.getElementById('subtotal').value);
+
+    const discount = Number(invoiceDiscount.value);
+
+    const total = Number(document.getElementById('totalAmount').value);
+
+    const paid = Number(paidAmount.value);
+
+    if (
+
+        invalid ||
+
+        !Number.isFinite(discount) ||
+
+        discount < 0 ||
+
+        discount > subtotal ||
+
+        total < 0 ||
+
+        !Number.isFinite(paid) ||
+
+        paid < 0 ||
+
+        paid > total
+
+    ) {
+
+        event.preventDefault();
+
+        alert('Please check product and payment information.');
+
+    }
+
+});
+
+
+// =================================
+// INITIAL ROW
+// =================================
+
+addProductRow();
+
+calculateTotal();
+
+</script>
+
+</body>
+</html>
+
+

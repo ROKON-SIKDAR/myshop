@@ -1,0 +1,165 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sale Invoice | MyShop</title>
+
+    <link rel="stylesheet" href="{% static 'css/sale_details.css' %}">
+</head>
+
+<body class="print-a4">
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="top-header no-print">
+        <div>
+            <h2>MyShop</h2>
+            <p>Sale Invoice Details</p>
+        </div>
+
+        <a href="javascript:history.back()" class="back-btn">Back</a>
+        <a href="{% url 'new_sale' %}">New sale</a>
+    </div>
+
+    <!-- Print Options -->
+    <div class="print-options no-print">
+
+        <div class="option-group">
+            <label for="paperSize">Select Printer Size</label>
+
+            <select id="paperSize" onchange="changePaperSize()">
+                <option value="print-58">58mm POS Printer</option>
+                <option value="print-80">80mm POS Printer</option>
+                <option value="print-a4" selected>A4 Printer</option>
+            </select>
+        </div>
+
+        <button type="button" onclick="window.print()" class="print-btn">
+            Print Invoice
+        </button>
+
+    </div>
+
+    <!-- Invoice -->
+    <div class="invoice" id="invoice">
+
+        <div class="shop-header">
+            <h1>MYSHOP</h1>
+            <p>Sales Invoice</p>
+        </div>
+
+        <div class="invoice-title">
+            <h2>INVOICE</h2>
+            <p><strong>Invoice:</strong> {{ sale_obj.invoice_number }}</p>
+            <p><strong>Date:</strong> {{ sale_obj.sale_date|date:"d M Y, h:i A" }}</p>
+        </div>
+
+        <div class="customer-info">
+            <p>
+                <strong>Customer:</strong>
+                {% if sale_obj.customer %}
+                    {{ sale_obj.customer.name }}
+                {% else %}
+                    Walk-in Customer
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Product Table -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Discount</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in sale_items %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td class="product-name">
+                            {{ item.product.name }}
+                        </td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.sale_price }}</td>
+                        <td>{{ item.discount }}</td>
+                        <td>{{ item.subtotal }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">No products found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Calculation -->
+        <div class="total-section">
+
+            <div class="total-row">
+                <span>Total Amount</span>
+                <strong>{{ sale_obj.total_amount }}</strong>
+            </div>
+
+            <div class="total-row">
+                <span>Invoice Discount</span>
+                <strong>{{ sale_obj.discount }}</strong>
+            </div>
+
+            <div class="total-row grand-total">
+                <span>Grand Total</span>
+                <strong>
+                    {{ sale_obj.total_amount|add:"0"|floatformat:2 }}
+                </strong>
+            </div>
+
+            <div class="total-row">
+                <span>Paid Amount</span>
+                <strong>{{ sale_obj.paid_amount }}</strong>
+            </div>
+
+            <div class="total-row due">
+                <span>Due Amount</span>
+                <strong>{{ sale_obj.due_amount }}</strong>
+            </div>
+
+        </div>
+
+        <div class="invoice-footer">
+            <p>Thank you for shopping with us!</p>
+            <small>Powered by MyShop</small>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function changePaperSize() {
+        const size = document.getElementById('paperSize').value;
+
+        document.body.classList.remove(
+            'print-58',
+            'print-80',
+            'print-a4'
+        );
+
+        document.body.classList.add(size);
+    }
+</script>
+
+</body>
+</html>

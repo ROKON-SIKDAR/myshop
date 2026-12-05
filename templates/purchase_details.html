@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+ {% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="{% static 'css/purchase_details.css' %}">
+
+    <title>Purchase Details</title>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Purchase Invoice Details</h2>
+
+    <hr>
+
+    <h3>Invoice Information</h3>
+
+    <p>Invoice Number: {{ purchase.invoice_number }}</p>
+
+    <p>Supplier: {{ purchase.supplier.name }}</p>
+
+    <p>Date: {{ purchase.purchase_date }}</p>
+
+    <hr>
+
+    <h3>Product Details</h3>
+
+    <table border="1" cellpadding="10" width="100%">
+
+        <thead>
+            <tr>
+                <th>SL</th>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Purchase Price</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in purchase_items %}
+
+            <tr>
+                <td>{{ forloop.counter }}</td>
+
+                <td>{{ item.product.name }}</td>
+
+                <td>{{ item.quantity }}</td>
+
+                <td>{{ item.purchase_price }}</td>
+
+                <td>{{ item.subtotal }}</td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="5">No products found.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    <hr>
+
+    <h3>Total Amount: ৳ {{ purchase.total_amount }}</h3>
+
+    <h3>Paid Amount: ৳ {{ purchase.paid_amount }}</h3>
+
+    <h3>Due Amount: ৳ {{ purchase.due_amount }}</h3>
+
+    <br>
+
+    <a href="{% url 'purchase_history' %}">
+        Back to Purchase History
+    </a>
+
+</div>
+
+</body>
+</html>
+

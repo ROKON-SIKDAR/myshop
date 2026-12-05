@@ -1,0 +1,177 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f4f9;
+    color: #222;
+}
+
+/* Main Container */
+
+.delete-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Delete Card */
+
+.delete-card {
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    padding: 35px 30px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* Warning Icon */
+
+.delete-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    background: #fff0f0;
+    color: #e53935;
+    border: 2px solid #e53935;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    font-weight: bold;
+}
+
+/* Heading */
+
+.delete-card h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+    color: #222;
+}
+
+.warning-text {
+    color: #666;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* Product Info */
+
+.product-info {
+    background: #f7f8fa;
+    padding: 18px;
+    margin: 22px 0;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.product-info span {
+    display: block;
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.product-info h3 {
+    font-size: 18px;
+    color: #222;
+    overflow-wrap: anywhere;
+}
+
+/* Confirm Text */
+
+.confirm-text {
+    font-size: 13px;
+    color: #e53935;
+    margin-bottom: 25px;
+}
+
+/* Buttons */
+
+.button-group {
+    display: flex;
+    gap: 12px;
+}
+
+.delete-btn,
+.cancel-btn {
+    flex: 1;
+    padding: 13px 10px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    border: none;
+}
+
+.delete-btn {
+    background: #e53935;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #c62828;
+}
+
+.cancel-btn {
+    background: #e9edf3;
+    color: #333;
+}
+
+.cancel-btn:hover {
+    background: #d9dee7;
+}
+
+/* Tablet */
+
+@media (max-width: 768px) {
+
+    .delete-card {
+        max-width: 400px;
+        padding: 30px 22px;
+    }
+
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+
+    .delete-container {
+        padding: 15px;
+    }
+
+    .delete-card {
+        padding: 25px 18px;
+    }
+
+    .delete-card h2 {
+        font-size: 22px;
+    }
+
+    .warning-text {
+        font-size: 14px;
+    }
+
+    .button-group {
+        flex-direction: column;
+    }
+
+    .delete-btn,
+    .cancel-btn {
+        width: 100%;
+        padding: 14px;
+    }
+
+}

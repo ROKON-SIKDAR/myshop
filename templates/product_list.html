@@ -1,0 +1,291 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Product List</title>
+
+    <link rel="stylesheet" href="{% static 'css/product_list.css' %}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <!-- Header -->
+
+   
+
+<div class="page-header">
+
+    <div class="header-left">
+        <h2>Product List</h2>
+        <span>Total: {{ page_obj.paginator.count }} Products</span>
+    </div>
+
+    <div class="header-right">
+        <a href="{% url 'index' %}" class="dashboard-btn">
+            Dashboard
+        </a>
+    </div>
+
+</div>
+
+
+    <!-- Search -->
+
+    <form method="GET" class="search-form">
+
+        <input
+            type="text"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search product name, brand or barcode..."
+        >
+
+        <button type="submit">Search</button>
+
+    </form>
+
+    <!-- Product Table -->
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th class="desktop-only">ID</th>
+                    <th class="desktop-only">Barcode</th>
+                    <th class="desktop-only">Image</th>
+                    <th>Name</th>
+                    <th class="desktop-only">Brand</th>
+                    <th class="desktop-only">Category</th>
+                    <th>Location</th>
+                    <th>Expiry</th>
+                    <th class="desktop-only">Quantity</th>
+                    <th class="desktop-only">Discount</th>
+                    <th>Sale Price</th>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in page_obj %}
+
+                <!-- Product Row -->
+
+                <tr>
+
+                    <td class="desktop-only">
+                        {{ product.id }}
+                    </td>
+
+                    <td class="desktop-only">
+                        {{ product.barcode|default:"-" }}
+                    </td>
+
+                    <td class="desktop-only">
+                        {% if product.image %}
+                            <img
+                                src="{{ product.image.url }}"
+                                class="product-image"
+                                alt="{{ product.name }}"
+                            >
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+
+                    <td class="product-name">
+                        {{ product.name }}
+                    </td>
+
+                    <td class="desktop-only">
+                        {{ product.brand|default:"-" }}
+                    </td>
+
+                    <td class="desktop-only">
+                        {{ product.category|default:"-" }}
+                    </td>
+
+                    <td class="location">
+                        {{ product.location|default:"-" }}
+                    </td>
+
+                    <td class="expiry">
+                        {{ product.expiry|date:"d-m-Y" }}
+                    </td>
+
+                    <td class="desktop-only">
+                        {{ product.quantity }}
+                    </td>
+
+                    <td class="desktop-only">
+                        {{ product.discount }}
+                    </td>
+
+                    <td class="sale-price">
+                        {{ product.sale_price }}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'edit' product.id %}" class="edit-btn">
+                            Edit
+                        </a>
+                    </td>
+
+                    <td>
+                        <a href="{% url 'delete' product.id %}" class="delete-btn">
+                            Delete
+                        </a>
+                    </td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="details-btn"
+                            onclick="document.getElementById('details-{{ product.id }}').classList.toggle('show')">
+                            Details
+                        </button>
+                    </td>
+
+                </tr>
+
+                <!-- Details Row -->
+
+                <tr id="details-{{ product.id }}" class="details-row">
+
+                    <td colspan="14">
+
+                        <div class="details-content">
+
+                            <div class="detail-item">
+                                <strong>Product ID</strong>
+                                <span>{{ product.id }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Barcode</strong>
+                                <span>{{ product.barcode|default:"-" }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Brand</strong>
+                                <span>{{ product.brand|default:"-" }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Category</strong>
+                                <span>{{ product.category|default:"-" }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Quantity</strong>
+                                <span>{{ product.quantity }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Discount</strong>
+                                <span>{{ product.discount }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Purchase Price</strong>
+                                <span>{{ product.purchase_price }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Gender</strong>
+                                <span>{{ product.gender|default:"-" }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Low Stock Limit</strong>
+                                <span>{{ product.low_stock_limit }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Created At</strong>
+                                <span>{{ product.created_at|date:"d-m-Y H:i" }}</span>
+                            </div>
+
+                            <div class="detail-item">
+                                <strong>Updated At</strong>
+                                <span>{{ product.updated_at|date:"d-m-Y H:i" }}</span>
+                            </div>
+
+
+                            <div class="detail-item description-item">
+                            <strong>Description</strong>
+                            <span>{{ product.description|default:"No description available" }}</span>
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="14" class="empty-message">
+                        No Products Found
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a href="?search={{ search|urlencode }}&page=1">
+                First
+            </a>
+
+            <a href="?search={{ search|urlencode }}&page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a href="?search={{ search|urlencode }}&page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+            <a href="?search={{ search|urlencode }}&page={{ page_obj.paginator.num_pages }}">
+                Last
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

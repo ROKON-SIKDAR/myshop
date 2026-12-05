@@ -1,0 +1,182 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Product Status | MyShop</title>
+
+    <link rel="stylesheet" href="{% static 'css/product_status.css' %}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h2>Product Status</h2>
+            <p>Monitor all product stock and expiry</p>
+        </div>
+
+        <a href="/" class="back-btn">Dashboard</a>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+
+        <div class="status-card out-card">
+            <h3>Out of Stock</h3>
+            <h1>{{ out_of_stock|length }}</h1>
+        </div>
+
+        <div class="status-card low-card">
+            <h3>Low Stock</h3>
+            <h1>{{ low_stock|length }}</h1>
+        </div>
+
+        <div class="status-card expired-card">
+            <h3>Expired</h3>
+            <h1>{{ expired|length }}</h1>
+        </div>
+
+        <div class="status-card soon-card">
+            <h3>Expiring Soon</h3>
+            <h1>{{ expired_soon|length }}</h1>
+        </div>
+
+    </div>
+
+    <!-- Products -->
+    <div class="table-container">
+
+        <div class="table-header">
+            <h3>All Product Status</h3>
+            <p>Total {{ products|length }} products</p>
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="desktop-table">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>SL</th>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>Stock Status</th>
+                        <th>Expiry Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+
+                        <td class="product-name">
+                            {{ product.name }}
+                        </td>
+
+                        <td>{{ product.quantity }}</td>
+
+                        <td>
+                            {% if product.quantity <= 0 %}
+                                <span class="badge out">Out of Stock</span>
+                            {% elif product.quantity <= product.low_stock_limit %}
+                                <span class="badge low">Low Stock</span>
+                            {% else %}
+                                <span class="badge normal">In Stock</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if product.expiry_status == 'Expired' %}
+                                <span class="badge expired">Expired</span>
+                            {% elif product.expiry_status == 'Expired Soon' %}
+                                <span class="badge expired_soon">Expiring Soon</span>
+                            {% else %}
+                                <span class="badge valid">{{ product.expiry_status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No Products Found!
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <!-- Mobile Cards -->
+        <div class="mobile-products">
+
+            {% for product in products %}
+
+            <div class="product-card">
+
+                <h3>{{ product.name }}</h3>
+
+                <div class="mobile-status">
+
+                    <div>
+                        <small>Stock Status</small>
+
+                        {% if product.quantity <= 0 %}
+                            <span class="badge out">Out of Stock</span>
+                        {% elif product.quantity <= product.low_stock_limit %}
+                            <span class="badge low">Low Stock</span>
+                        {% else %}
+                            <span class="badge normal">In Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <div>
+                        <small>Expiry Status</small>
+
+                        {% if product.expiry_status == 'Expired' %}
+                            <span class="badge out">Expired</span>
+                        {% elif product.expiry_status == 'Expiring Soon' %}
+                            <span class="badge soon">Expiring Soon</span>
+                        {% else %}
+                            <span class="badge normal">
+                                {{ product.expiry_status }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="empty">
+                No Products Found!
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
+

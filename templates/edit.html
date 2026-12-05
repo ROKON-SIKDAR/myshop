@@ -1,0 +1,440 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Product</title>
+
+    <link rel="stylesheet" href="{% static 'css/edit.css' %}">
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <header class="page-header">
+
+        <div class="header-content">
+            <span class="header-icon">📦</span>
+
+            <div>
+                <h2>Edit Product</h2>
+                <p>Update your shop inventory</p>
+            </div>
+        </div>
+
+        <a href="{% url 'index' %}" class="back-btn">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="success-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          id="productForm">
+
+        {% csrf_token %}
+
+
+        <!-- Basic Information -->
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">01</span>
+
+                <div>
+                    <h3>Basic Information</h3>
+                    <p>Update product details</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" name="name"
+                           value="{{ product.name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Brand</label>
+                    <input type="text" name="brand"
+                           value="{{ product.brand }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" name="category"
+                           value="{{ product.category }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+
+                    <select name="gender">
+                        <option value="">Select Gender</option>
+
+                        <option value="Male"
+                            {% if product.gender == 'Male' %}selected{% endif %}>
+                            Male
+                        </option>
+
+                        <option value="Female"
+                            {% if product.gender == 'Female' %}selected{% endif %}>
+                            Female
+                        </option>
+
+                        <option value="Unisex"
+                            {% if product.gender == 'Unisex' %}selected{% endif %}>
+                            Unisex
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Barcode</label>
+                    <input type="text" name="barcode"
+                           value="{{ product.barcode }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" name="location"
+                           value="{{ product.location }}">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Pricing -->
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">02</span>
+
+                <div>
+                    <h3>Pricing Information</h3>
+                    <p>Update purchase and selling prices</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Purchase Price *</label>
+                    <input type="number" name="purchase_price"
+                           value="{{ product.purchase_price }}"
+                           step="0.01" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sale Price *</label>
+                    <input type="number" name="sale_price"
+                           value="{{ product.sale_price }}"
+                           step="0.01" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Discount</label>
+                    <input type="number" name="discount"
+                           value="{{ product.discount }}"
+                           step="0.01" min="0">
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Stock -->
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">03</span>
+
+                <div>
+                    <h3>Stock Information</h3>
+                    <p>Update inventory details</p>
+                </div>
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Quantity *</label>
+                    <input type="number" name="quantity"
+                           value="{{ product.quantity }}"
+                           min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Low Stock Alert</label>
+                    <input type="number" name="low_stock_limit"
+                           value="{{ product.low_stock_limit }}"
+                           min="0">
+                </div>
+
+                <div class="form-group">
+                    <label>Expiry Date *</label>
+                    <input type="date" name="expiry"
+                           value="{{ product.expiry|date:'Y-m-d' }}"
+                           required>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Product Image -->
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">04</span>
+
+                <div>
+                    <h3>Product Image</h3>
+                    <p>Change or upload product photo</p>
+                </div>
+            </div>
+
+            <div class="image-upload-container">
+
+                <div class="image-preview">
+
+                    <div class="placeholder" id="placeholder">
+                        <span>📷</span>
+                        <h4>No Image Selected</h4>
+                        <p>Choose a product photo</p>
+                    </div>
+
+                    <img id="previewImage"
+                         src="{% if product.image %}{{ product.image.url }}{% endif %}"
+                         alt="Product Preview"
+                         {% if product.image %}style="display:block"{% endif %}>
+
+                </div>
+
+
+                <div class="image-upload-buttons">
+
+                    <label for="cameraInput" class="camera-btn">
+                        📷 Open Camera
+                    </label>
+
+                    <input type="file"
+                           name="image"
+                           id="cameraInput"
+                           accept="image/*"
+                           capture="environment"
+                           hidden>
+
+                    <label for="galleryInput" class="gallery-btn">
+                        🖼 Choose Gallery
+                    </label>
+
+                    <input type="file"
+                           id="galleryInput"
+                           accept="image/*"
+                           hidden>
+
+                </div>
+
+
+                <div class="image-actions" id="imageActions">
+
+                    <button type="button" id="changeImage"
+                            class="change-btn">
+                        Change Photo
+                    </button>
+
+                    <button type="button" id="removeImage"
+                            class="remove-btn">
+                        Remove Photo
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Description -->
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <span class="section-number">05</span>
+
+                <div>
+                    <h3>Description</h3>
+                    <p>Additional product information</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+
+                <label>Product Description</label>
+
+                <textarea name="description"
+                          rows="5">{{ product.description }}</textarea>
+
+            </div>
+
+        </section>
+
+
+        <!-- Footer -->
+
+        <div class="form-footer">
+
+            <a href="{% url 'product_list' %}" class="reset-btn">
+                Cancel
+            </a>
+
+            <button type="submit" class="submit-btn">
+                ✓ Update Product
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+const productForm = document.getElementById("productForm");
+
+const cameraInput = document.getElementById("cameraInput");
+const galleryInput = document.getElementById("galleryInput");
+
+const previewImage = document.getElementById("previewImage");
+const placeholder = document.getElementById("placeholder");
+
+const imageActions = document.getElementById("imageActions");
+
+
+if (previewImage.getAttribute("src")) {
+    placeholder.style.display = "none";
+    imageActions.style.display = "flex";
+} else {
+    previewImage.style.display = "none";
+}
+
+
+// Image Preview
+
+function showPreview(file) {
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image.");
+        return;
+    }
+
+    previewImage.src = URL.createObjectURL(file);
+    previewImage.style.display = "block";
+
+    placeholder.style.display = "none";
+    imageActions.style.display = "flex";
+}
+
+
+// Camera
+
+cameraInput.addEventListener("change", function() {
+
+    if (this.files.length > 0) {
+        showPreview(this.files[0]);
+    }
+
+});
+
+
+// Gallery
+
+galleryInput.addEventListener("change", function() {
+
+    if (this.files.length > 0) {
+
+        const file = this.files[0];
+
+        const dataTransfer = new DataTransfer();
+
+        dataTransfer.items.add(file);
+
+        cameraInput.files = dataTransfer.files;
+
+        showPreview(file);
+    }
+
+});
+
+
+// Change Image
+
+document.getElementById("changeImage").addEventListener("click", function() {
+    galleryInput.click();
+});
+
+
+// Remove Image
+
+document.getElementById("removeImage").addEventListener("click", function() {
+
+    cameraInput.value = "";
+    galleryInput.value = "";
+
+    previewImage.src = "";
+    previewImage.style.display = "none";
+
+    placeholder.style.display = "flex";
+    imageActions.style.display = "none";
+
+});
+
+
+// Reset
+
+productForm.addEventListener("reset", function() {
+
+    setTimeout(function() {
+
+        cameraInput.value = "";
+        galleryInput.value = "";
+
+    }, 10);
+
+});
+
+</script>
+
+</body>
+</html>
+
