@@ -22,4 +22,18 @@ urlpatterns = [
 
     path('sale-details/<int:id>/', views.sale_details, name='sale_details'),
 
+    path('customer/', views.customer, name='customer'),
+    path('customer_list/', views.customer_list, name='customer_list'),
+    path('customer_edit/<int:id>/', views.customer_edit, name='customer_edit'),
+    path('customer_delete/<int:id>/', views.customer_delete, name='customer_delete'),
+    path('customer-details/<int:id>/', views.customer_details, name='customer_details'),
+    path('customerpayment/<int:id>/', views.customerpayment, name='customerpayment'),
+    path('customer_recipts/<int:id>/', views.customer_recipts, name='customer_recipts'),
+
+    path('supplierpayment/<int:id>/', views.supplierpayment, name='supplierpayment'),
+    path('supplier_receipt/<int:id>/', views.supplier_recipts, name='supplier_recipts'),
+    path('supplier_list/', views.supplier_list, name='supplier_list'),
+    path('supplier_delete/<int:id>/', views.supplier_delete, name='supplier_delete'),
+    path('supplier_edit/<int:id>/', views.supplier_edit, name='supplier_edit'),
+
 ]

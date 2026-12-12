@@ -82,12 +82,12 @@
             <span>Returns</span>
         </a>
 
-        <a href="#" class="nav-link">
+        <a href="{% url 'customer_list' %}" class="nav-link">
             <i class="bi bi-people"></i>
             <span>Customers</span>
         </a>
 
-        <a href="{% url 'supplier' %}" class="nav-link">
+        <a href="{% url 'supplier_list' %}" class="nav-link">
             <i class="bi bi-truck"></i>
             <span>Suppliers</span>
         </a>
@@ -166,7 +166,7 @@
                     <span>New Sale</span>
                 </a>
 
-                <a href="#" class="quick-card">
+                <a href="{% url 'customer' %}" class="quick-card">
                     <i class="bi bi-person-plus"></i>
                     <span>Add Customer</span>
                 </a>
@@ -185,7 +185,7 @@
             <div class="stat-card blue">
                 <div class="stat-icon"><i class="bi bi-cart-plus"></i></div>
                 <p>Total Purchase</p>
-                <h3>{{ total_purchase|default:"0.00" }}</h3>
+                <h3>{{ count_purches|default:"0.00" }}</h3>
                 <small>Overall purchase amount</small>
             </div>
 

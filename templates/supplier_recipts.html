@@ -1,0 +1,320 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Supplier Payment Receipt | MyShop</title>
+
+    <!-- Bootstrap 5.3.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Separate CSS -->
+    <link rel="stylesheet" href="{% static 'css/supplier_recipts.css' %}">
+</head>
+
+<body>
+
+<div class="container-fluid receipt-page py-4">
+
+    <!-- Header -->
+    <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="mb-1">
+                <i class="bi bi-receipt-cutoff"></i>
+                Supplier Payment Receipt
+            </h3>
+            <p class="text-muted mb-0">MyShop Payment Management</p>
+        </div>
+
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- Print Size -->
+    <div class="card shadow-sm border-0 mb-4 no-print">
+        <div class="card-body">
+            <label for="paperSize" class="form-label fw-bold">
+                <i class="bi bi-printer"></i> Select Printer Paper Size
+            </label>
+
+            <select id="paperSize" class="form-select">
+                <option value="80mm">80mm POS Printer</option>
+                <option value="58mm">58mm POS Printer</option>
+                <option value="A4">A4 Paper</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Receipt -->
+    <div class="receipt-wrapper">
+
+        <div id="receipt" class="receipt receipt-80">
+
+            <!-- Shop Header -->
+            <div class="shop-header">
+                <h2>MY SHOP</h2>
+                <p>Supplier Payment Receipt</p>
+                <div class="receipt-line"></div>
+            </div>
+
+            <!-- Receipt Information -->
+            <div class="receipt-info">
+                <div class="info-row">
+                    <span>Receipt No:</span>
+                    <strong>{{ supplierpayment.id }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Date:</span>
+                    <strong>{{ supplierpayment.date_time|date:"d-m-Y" }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Time:</span>
+                    <strong>{{ supplierpayment.date_time|date:"h:i A" }}</strong>
+                </div>
+            </div>
+
+            <div class="receipt-line"></div>
+
+            <!-- Supplier Information -->
+            <div class="supplier-info">
+                <h5>Supplier Information</h5>
+
+                <div class="info-row">
+                    <span>Supplier:</span>
+                    <strong>{{ supplierpayment.supplier.name }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Phone:</span>
+                    <strong>{{ supplierpayment.supplier.phone|default:"N/A" }}</strong>
+                </div>
+            </div>
+
+            <div class="receipt-line"></div>
+
+            <!-- Payment Details -->
+            <h5 class="section-title">Payment Details</h5>
+
+            <div class="payment-details">
+
+                <div class="amount-row">
+                    <span>Previous Due</span>
+                    <strong>৳ {{ previous_due|floatformat:2 }}</strong>
+                </div>
+
+                <div class="amount-row paid-row">
+                    <span>Paid Amount</span>
+                    <strong>৳ {{ amount|floatformat:2 }}</strong>
+                </div>
+
+                <div class="receipt-line"></div>
+
+                <div class="amount-row current-due">
+                    <span>Current Due</span>
+                    <strong>৳ {{ current_due|floatformat:2 }}</strong>
+                </div>
+
+            </div>
+
+            <div class="receipt-line"></div>
+
+            <!-- Note -->
+            <div class="note-section">
+                <strong>Note:</strong>
+                <p>{{ supplierpayment.note|default:"No note"|linebreaksbr }}</p>
+            </div>
+
+            <div class="receipt-line"></div>
+
+            <!-- Footer -->
+            <div class="receipt-footer">
+                <h6>Thank You!</h6>
+                <p>Visit Again</p>
+                <small>Powered by MyShop</small>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons no-print mt-4">
+
+        <button type="button" class="btn btn-primary" onclick="printReceipt()">
+            <i class="bi bi-printer"></i> Print Receipt
+        </button>
+
+        <button type="button" class="btn btn-success" onclick="downloadReceipt()">
+            <i class="bi bi-download"></i> Download PNG
+        </button>
+
+        <button type="button" class="btn btn-success whatsapp-btn" onclick="shareWhatsApp()">
+            <i class="bi bi-whatsapp"></i> WhatsApp Share
+        </button>
+
+    </div>
+
+</div>
+
+<!-- html2canvas -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+
+<script>
+    const receipt = document.getElementById("receipt");
+    const paperSize = document.getElementById("paperSize");
+
+    // Change Receipt Size
+    paperSize.addEventListener("change", function () {
+        receipt.classList.remove("receipt-58", "receipt-80", "receipt-A4");
+
+        if (this.value === "58mm") {
+            receipt.classList.add("receipt-58");
+        }
+        else if (this.value === "80mm") {
+            receipt.classList.add("receipt-80");
+        }
+        else {
+            receipt.classList.add("receipt-A4");
+        }
+    });
+
+    // Print Receipt
+    function printReceipt() {
+        const size = paperSize.value;
+
+        let style = document.getElementById("dynamic-print-style");
+
+        if (!style) {
+            style = document.createElement("style");
+            style.id = "dynamic-print-style";
+            document.head.appendChild(style);
+        }
+
+        if (size === "58mm") {
+            style.innerHTML = `
+                @media print {
+                    @page {
+                        size: 58mm auto;
+                        margin: 2mm;
+                    }
+                }
+            `;
+        }
+        else if (size === "80mm") {
+            style.innerHTML = `
+                @media print {
+                    @page {
+                        size: 80mm auto;
+                        margin: 2mm;
+                    }
+                }
+            `;
+        }
+        else {
+            style.innerHTML = `
+                @media print {
+                    @page {
+                        size: A4 portrait;
+                        margin: 10mm;
+                    }
+                }
+            `;
+        }
+
+        window.print();
+    }
+
+    // Generate PNG
+    async function createReceiptImage() {
+        const canvas = await html2canvas(receipt, {
+            scale: 3,
+            backgroundColor: "#ffffff",
+            useCORS: true
+        });
+
+        return new Promise(resolve => {
+            canvas.toBlob(blob => resolve(blob), "image/png");
+        });
+    }
+
+    // Download PNG
+    async function downloadReceipt() {
+        try {
+            const blob = await createReceiptImage();
+
+            if (!blob) {
+                throw new Error("Image generation failed");
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "supplier_receipt_{{ supplierpayment.id }}.png";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            URL.revokeObjectURL(url);
+
+        } catch (error) {
+            alert("Receipt download failed. Please try again.");
+            console.error(error);
+        }
+    }
+
+    // WhatsApp Share
+    async function shareWhatsApp() {
+        try {
+            const blob = await createReceiptImage();
+
+            if (!blob) {
+                throw new Error("Image generation failed");
+            }
+
+            const file = new File(
+                [blob],
+                "supplier_receipt_{{ supplierpayment.id }}.png",
+                { type: "image/png" }
+            );
+
+            const text = `Supplier Payment Receipt
+Supplier: {{ supplierpayment.supplier.name|escapejs }}
+Previous Due: ৳ {{ previous_due|floatformat:2 }}
+Paid Amount: ৳ {{ amount|floatformat:2 }}
+Current Due: ৳ {{ current_due|floatformat:2 }}`;
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: "Supplier Payment Receipt",
+                    text: text
+                });
+            } else {
+                const whatsappURL = "https://wa.me/?text=" + encodeURIComponent(text);
+                window.open(whatsappURL, "_blank");
+                alert("PNG আলাদাভাবে Download করে WhatsApp-এ attach করুন।");
+            }
+
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                alert("WhatsApp share failed. Please try again.");
+                console.error(error);
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
+

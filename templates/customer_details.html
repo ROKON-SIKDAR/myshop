@@ -1,0 +1,213 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Details | MyShop</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/customer_details.css' %}">
+</head>
+
+<body>
+
+<div class="container-fluid main-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h3>Customer Details</h3>
+            <p>Customer information and invoice history</p>
+        </div>
+
+        <a href="{% url 'customer_list' %}" class="btn btn-outline-primary">
+            ← Back
+        </a>
+
+        <a href="{% url 'index' %}" class="btn btn-outline-primary">
+            ← Home
+        </a>
+
+        <a href="{% url 'customerpayment' customer.id %}" class="btn btn-outline-primary">
+            Customer Payment
+        </a>
+        
+    </div>
+
+    <!-- Customer Information -->
+    <div class="card customer-card">
+        <div class="card-body">
+
+            <div class="customer-top">
+                <div class="customer-avatar">
+                    {{ customer.name|first|upper }}
+                </div>
+
+                <div>
+                    <h4>{{ customer.name }}</h4>
+                    <span class="text-muted">Customer Information</span>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <small>Customer Name</small>
+                        <h6>{{ customer.name }}</h6>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <small>Phone Number</small>
+                        <h6>{{ customer.phone|default:"N/A" }}</h6>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="info-box">
+                        <small>Address</small>
+                        <h6>{{ customer.address|default:"N/A" }}</h6>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Invoice Summary -->
+    <div class="row g-3 summary-row">
+
+
+    <!-- Customer Due Amount -->
+    <div class="col-md-3 col-12">
+        <div class="summary-card">
+            <small>Customer Due Amount</small>
+            <h3 class="text-danger">
+                {{ customer.opening_due|default:"0.00" }}
+            </h3>
+        </div>
+    </div>
+    
+
+        <div class="col-md-4 col-12">
+            <div class="summary-card">
+                <small>Total Invoices</small>
+                <h3>{{ total_invoice }}</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-12">
+            <div class="summary-card">
+                <small>Customer</small>
+                <h5>{{ customer.name }}</h5>
+            </div>
+        </div>
+
+        <div class="col-md-4 col-12">
+            <div class="summary-card">
+                <small>Invoice Status</small>
+                <h5>Invoice History</h5>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Invoice History -->
+    <div class="card invoice-card">
+
+        <div class="card-header">
+            <h5>Invoice History</h5>
+            <span>{{ total_invoice }} Invoices</span>
+        </div>
+
+        <div class="card-body">
+
+            {% if invoice %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Invoice No</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Discount</th>
+                            <th>Paid</th>
+                            <th>Due</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for data in invoice %}
+
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                <strong>{{ data.invoice_number }}</strong>
+                            </td>
+
+                            <td>{{ data.sale_date|date:"d M Y" }}</td>
+
+                            <td>{{ data.total_amount }}</td>
+
+                            <td>{{ data.discount }}</td>
+
+                            <td class="paid">
+                                {{ data.paid_amount }}
+                            </td>
+
+                            <td class="due">
+                                {{ data.due_amount }}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'sale_details' data.id %}"
+                                   class="btn btn-sm btn-primary">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-box">
+                <h5>No Invoice Found!</h5>
+                <p>This customer has no sales invoices yet.</p>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+

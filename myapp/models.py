@@ -74,6 +74,7 @@ class Product(models.Model):
             return "Valid"
 
 
+
 class Supplier(models.Model):
     name = models.CharField(max_length=200, unique=True)
     phone = models.CharField(max_length=20, null=True, blank=True)
@@ -83,6 +84,16 @@ class Supplier(models.Model):
     def __str__(self):
         return self.name
     
+class SupplierPayment(models.Model):
+    supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name='payments')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    previous_due = models.DecimalField(max_digits=12, decimal_places=2)
+    date_time = models.DateTimeField(auto_now_add=True)
+    note = models.CharField(max_length=500, blank=True, null=True)
+
+    def __str__(self):
+        return f'{self.supplier.name}-{self.amount}'
+
 
 class Purchase(models.Model):
     supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name='purchase', null=True)
@@ -94,7 +105,17 @@ class Purchase(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     note = models.TextField(blank=True, null=True)
 
+    
+  
     def save(self, *args, **kwargs):
+
+     if not self.invoice_number:
+            last_purchase = Purchase.objects.order_by('-id').first()
+            if last_purchase:
+                number = last_purchase.id + 1
+            else:
+                number = 1
+            self.invoice_number = f'PUR-{number:05d}'
      self.due_amount = self.total_amount - self.paid_amount
      super().save(*args, **kwargs)
 
@@ -134,7 +155,19 @@ class Customer(models.Model):
     def __str__(self):
         return self.name
 
+
+
+class CustomerPayment(models.Model):
+    customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name='payments')
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    note = models.TextField(max_length=500, null=True, blank=True)
+    date_time = models.DateTimeField(auto_now_add=True)
+    previous_due = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+
+    def __str__(self):
+        return f'{self.customer.name} - {self.amount}'
     
+
 
 class Sale(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.SET_NULL, null=True, blank=True, related_name='sales')

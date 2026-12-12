@@ -7,14 +7,15 @@ from django.db import transaction
 from decimal import Decimal, InvalidOperation 
 from django.utils import timezone
 from datetime import timedelta
-from .models import Product, Supplier, Purchase, PurchaseItems, Customer, Sale, SaleItems
+from .models import *
 
 # Create your views here.
 
 
 def index(reqest):
-    products = Product.objects.all().order_by()
+    products = Product.objects.all().order_by('name')
     count = Product.objects.count()
+    count_purches = Purchase.objects.count()
     today = timezone.now().date()
     six_months = today + timedelta(days=60)
 
@@ -41,6 +42,7 @@ def index(reqest):
     context = {
         'count': count,
         'product': product,
+        'count_purches': count_purches,
         'out_of_stock': out_of_stock,
         'low_stock': low_stock,
         'expiry_products': expiry_products,
@@ -48,8 +50,6 @@ def index(reqest):
     }
 
     return render(reqest, 'index.html', context)
-
-
 
 def add_product(request):
     if request.method == 'POST':
@@ -86,7 +86,6 @@ def add_product(request):
         return redirect('add_product')
 
     return render(request, 'add_product.html')
-
 
 def product_list(request):
 
@@ -134,7 +133,6 @@ def product_list(request):
 
     return render(request, 'product_list.html', context)
 
-
 def product_status(request):
     products = Product.objects.all()
 
@@ -181,8 +179,6 @@ def product_status(request):
 
 
     return render(request, 'product_status.html', contains)
-
-
 
 def edit(request, id):
 
@@ -239,7 +235,6 @@ def edit(request, id):
 
     return render(request, 'edit.html', {'product': product})
 
-
 def delete(request, id):
 
     product = Product.objects.get(id=id)
@@ -255,10 +250,27 @@ def delete(request, id):
     return render(request, 'delete.html', {'product': product})
 
 
+def supplier_list(request):
+    search = request.GET.get('search', '')
+
+    count = Supplier.objects.count()
+
+    supplier_obj = Supplier.objects.all().order_by('name')
+    if search:
+            supplier_obj = Supplier.objects.filter(
+                Q(name__icontains=search)
+            )
+
+    context = {
+        'count': count,
+        'supplier_obj': supplier_obj,
+        'search': search,
+    }
+    return render(request, 'supplier_list.html', context)
 
 def supplier(request):
     search = request.GET.get('search', '')
-    supplier = Supplier.objects.all()
+    supplier = Supplier.objects.all().order_by('name')
     counts = Supplier.objects.count()
     if search:
         supplier = Supplier.objects.filter(
@@ -283,6 +295,80 @@ def supplier(request):
             messages.error(request, 'Supplier name is required!')
     return render(request, 'supplier.html', {'supplier': supplier, 'search': search, 'counts': counts})
 
+def supplierpayment(request, id):
+    try:
+
+        Supplier_obj = Supplier.objects.get(id=id)
+        supplierpayment = SupplierPayment.objects.filter(supplier=Supplier_obj).order_by('-id')
+
+        
+        if request.method == 'POST':
+            with transaction.atomic():
+                amount = Decimal(request.POST.get('amount') or '0')
+                if amount <= 0:
+                   messages.error(request, 'Invalid Amount')
+                   return redirect('supplierpayment', id=id)
+                note = request.POST.get('note')
+
+                if Supplier_obj.opening_due < amount:
+                    messages.error(request, 'Payment More Than opening_Due')
+                    return redirect('supplierpayment', id=id)
+
+                previous_due = Supplier_obj.opening_due
+
+                Supplier_obj.opening_due -= amount
+                Supplier_obj.save()
+
+                SupplierPayment.objects.create(supplier=Supplier_obj, previous_due=previous_due, amount=amount, note=note)
+                messages.success(request, 'Payment Successful')
+                return redirect('supplierpayment', id=id)
+
+    except Supplier.DoesNotExist:
+        messages.error(request, 'Supplier not found')
+        return redirect('supplier')
+    return render(request, 'supplierpayment.html', {'Supplier': Supplier_obj, 'supplierpayment': supplierpayment})
+
+def supplier_recipts(request, id):
+    supplierpayment = SupplierPayment.objects.get(id=id)
+
+    previous_due = supplierpayment.previous_due
+    amount = supplierpayment.amount
+    current_due = previous_due - amount
+
+    context = {
+        'previous_due': previous_due,
+        'amount': amount,
+        'current_due': current_due,
+        'supplierpayment': supplierpayment
+    }
+
+    return render(request, 'supplier_recipts.html', context)
+
+def supplier_delete(request, id):
+    supplier = Supplier.objects.get(id=id)
+    supplier.delete()
+    return redirect('supplier_list')
+
+
+def supplier_edit(request, id):
+    supplier = Supplier.objects.get(id=id)
+    
+    if request.method == 'POST':
+        try:
+            with transaction.atomic():
+                supplier.name = request.POST.get('supplier_name', '').strip()
+                supplier.phone = request.POST.get('supplier_phone', '').strip()
+                supplier.address = request.POST.get('address', '').strip()
+                supplier.save()
+                messages.success(request, 'Supplier name Update success!')
+                return redirect('supplier_list')
+
+
+        except Exception as e:
+            messages.error(request, 'Something went wrong. Try again!')
+            return redirect('supplier_edit', id=id)
+        
+    return render(request, 'supplier_edit.html', {'supplier': supplier})
 
 
 def purchaseitems(request):
@@ -386,8 +472,6 @@ def purchaseitems(request):
 
     return render(request, 'purchaseitems.html', context)
 
-
-
 def purchase_history(request):
     search = request.GET.get('search', '')
     purchase = Purchase.objects.all().order_by('-id')
@@ -405,7 +489,6 @@ def purchase_history(request):
         }
     return render(request, 'purchase_history.html', context)
 
-
 def purchasedetails(request, id):
 
     purchase = Purchase.objects.get(id=id)
@@ -421,8 +504,6 @@ def purchasedetails(request, id):
 
     return render(
         request, 'purchase_details.html', context)
-
-
 
 def purchase_delete(request, id):
 
@@ -568,10 +649,150 @@ def new_sale(request):
     'search': search
 })
 
-
 def sale_details(request, id):
     sale_obj = Sale.objects.get(id=id)
     sale_items = SaleItems.objects.filter(sale=sale_obj).select_related('product')
     
     return render(request, 'sale_details.html', {'sale_obj': sale_obj, 'sale_items': sale_items})
+
+
+def customer(request):
+    customers = Customer.objects.all().order_by('name')
+    try:
+        with transaction.atomic():
+            if request.method == 'POST':
+                name = request.POST.get('name')
+                phone = request.POST.get('phone')
+                address = request.POST.get('address')
+
+                customer = Customer.objects.create(name=name, phone=phone, address=address)
+                messages.success(request, 'Customer Added success!')
+
+    except Exception as e:
+            messages.error(request, f'Customer add failed: {e}')
+
+            return redirect('customer')
+
+    return render(request, 'customer.html', {'customers': customers,})
+
+def customer_list(request):
+
+    search = request.GET.get('search', '').strip()
+    customers = Customer.objects.all().order_by('name')
+    if search:
+
+        all_customers = Customer.objects.all()
+
+        customers = []
+
+        for data in all_customers:
+
+            name_score = fuzz.WRatio(search, data.name or '')
+
+            address_score = fuzz.WRatio(search, data.address or '')
+
+            if name_score >= 60 or address_score >= 60:
+                customers.append(data)
+
+        customers.sort(key=lambda x: x.name.lower())
+        
+
+    return render(request, 'customer_list.html', {'customers': customers, 'search': search
+})
+
+def customer_edit(request, id):
+    data = Customer.objects.get(id=id)
+    if request.method == 'POST':
+            name = request.POST.get('name')
+            phone = request.POST.get('phone')
+            address = request.POST.get('address')
+
+            data.name = request.POST.get('name').strip()
+            data.phone = request.POST.get('phone').strip()
+            data.address = request.POST.get('address').strip()
+
+            data.save()
+            messages.success(request, 'Customer Update success!')
+            return redirect('customer')
+
+    return render(request, 'customer_edit.html', {'data': data})
+
+def customer_delete(request, id):
+    deta = Customer.objects.get(id=id)
+    deta.delete()
+    return redirect('customer')
+
+def customer_details(request, id):
+    customer = Customer.objects.get(id=id)
+    invoice = Sale.objects.filter(customer=customer).order_by('-id')
+    total_invoice = invoice.count()
+
+
+    context = {
+        'customer': customer,
+        'invoice': invoice,
+        'total_invoice': total_invoice,
+    }
+    return render(request, 'customer_details.html', context)
+
+def customerpayment(request, id):
+    customerobj = Customer.objects.get(id=id)
+    if request.method == 'POST':
+
+        amount = Decimal(request.POST.get('amount') or '0')
+        note = request.POST.get('note')
+
+        if amount <= 0:
+            messages.error(request, 'Invalid Amount')
+            return redirect('customerpayment', id=id)
+
+        if customerobj.opening_due < amount:
+            messages.error(request, 'Payment more than Due')
+            return redirect('customerpayment', id=id)
+
+        previous_due = customerobj.opening_due
+
+        with transaction.atomic():
+            CustomerPayment.objects.create(customer=customerobj, amount=amount, note=note, previous_due=previous_due)
+
+            customerobj.opening_due -= amount 
+            customerobj.save()
+            messages.success(request, 'Prament Success!')
+            return redirect('customerpayment', id=id)
+
+    payment = CustomerPayment.objects.filter(customer=customerobj).order_by('-id')
+    payment_obj = None
+
+    payment_id = request.GET.get('payment_id')
+
+    if payment_id:
+        payment_obj = CustomerPayment.objects.filter(
+            id=payment_id,
+            customer=customerobj
+        ).first()
+
+
+    return render(request, 'customerpayment.html', {'customer': customerobj, 'payment': payment, 'payment_obj': payment_obj})
+
+def customer_recipts(request, id):
+
+    try:
+        payment = CustomerPayment.objects.get(id=id)
+
+    except CustomerPayment.DoesNotExist:
+        messages.error(request, 'Payment Receipt Not Found')
+        return redirect('customer_list')
+
+    previous_due = payment.previous_due
+    paid_amount = payment.amount
+    current_due = previous_due - paid_amount
+
+    return render(request, 'customer_recipts.html', {
+        'payment': payment,
+        'previous_due': previous_due,
+        'paid_amount': paid_amount,
+        'current_due': current_due,
+    })
+
+
 

@@ -1,210 +1,337 @@
 
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Purchase Dashboard</title>
+    <title>Purchase Dashboard | MyShop</title>
 
-    <link rel="stylesheet" href="{% static 'css/purchaseitems.css' %}">
+    <!-- Bootstrap 5.3.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Select2 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/purchaseitems.css' %}">
 </head>
 
 <body>
 
-<div class="container">
+<div class="purchase-container">
 
+    <!-- Page Header -->
     <div class="page-header">
+
         <div>
-            <h2>Purchase Dashboard</h2>
-            <p>Manage your pharmacy purchases</p>
+            <h2><i class="bi bi-cart-check"></i> Purchase Dashboard</h2>
+            <p>Manage your shop purchases and payments</p>
         </div>
 
-        <a href="{% url 'index' %}" class="back-btn">← Dashboard</a>
+        <a href="{% url 'index' %}" class="back-btn">
+            <i class="bi bi-arrow-left"></i>
+            Dashboard
+        </a>
+
     </div>
 
+
+    <!-- Django Messages -->
     {% if messages %}
         {% for message in messages %}
-            <div class="message">{{ message }}</div>
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
         {% endfor %}
     {% endif %}
 
+
     <form method="POST" id="purchase-form">
+
         {% csrf_token %}
 
         <!-- Supplier Information -->
+        <div class="purchase-card">
 
-        <div class="card">
+            <div class="card-heading">
 
-            <div class="card-header">
                 <div>
-                    <h3>Supplier Information</h3>
+                    <h5><i class="bi bi-truck"></i> Supplier Information</h5>
                     <p>Enter supplier and invoice details</p>
                 </div>
 
                 <a href="{% url 'supplier' %}" class="new-btn">
-                    + New Supplier
+                    <i class="bi bi-plus-circle"></i>
+                    New Supplier
                 </a>
+
             </div>
 
-            <div class="form-grid">
 
-                <div class="form-group">
-                    <label>Supplier Name</label>
+            <div class="row g-3">
 
-                    <select name="supplier" class="search-select" required>
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <label class="form-label">Supplier Name</label>
+
+                    <select name="supplier" class="form-select search-select" required>
+
                         <option value="">Search Supplier</option>
 
                         {% for s in supplier %}
                             <option value="{{ s.id }}">{{ s.name }}</option>
                         {% endfor %}
+
                     </select>
+
                 </div>
 
-                <div class="form-group">
-                    <label>Invoice Number</label>
 
-                    <input type="text" name="invoice_number"
-                           placeholder="Enter invoice number" required>
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <label class="form-label">Invoice Number</label>
+
+                    <input type="text"
+                           name="invoice_number"
+                           class="form-control"
+                           placeholder="Enter invoice number"
+                           required>
+
                 </div>
 
-                <div class="form-group">
-                    <label>Purchase Date</label>
 
-                    <input type="date" name="purchase_date">
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <label class="form-label">Purchase Date</label>
+
+                    <input type="date"
+                           name="purchase_date"
+                           class="form-control">
+
                 </div>
 
             </div>
+
         </div>
 
+
         <!-- Product Information -->
+        <div class="purchase-card">
 
-        <div class="card">
+            <div class="card-heading">
 
-            <div class="card-header">
                 <div>
-                    <h3>Purchase Products</h3>
+                    <h5><i class="bi bi-box-seam"></i> Purchase Products</h5>
                     <p>Add products to your purchase invoice</p>
                 </div>
+
             </div>
+
 
             <div id="product-container">
 
+                <!-- First Product Row -->
                 <div class="product-row">
 
-                    <div class="form-group product-field">
-                        <label>Product Name</label>
+                    <div class="row g-3 align-items-end">
 
-                        <select name="product" class="search-select" required>
-                            <option value="">Search Product</option>
+                        <div class="col-12 col-md-6 col-lg-3">
 
-                            {% for p in product %}
-                                <option value="{{ p.id }}">{{ p.name }}</option>
-                            {% endfor %}
-                        </select>
+                            <label class="form-label">Product Name</label>
+
+                            <select name="product"
+                                    class="form-select search-select"
+                                    required>
+
+                                <option value="">Search Product</option>
+
+                                {% for p in product %}
+                                    <option value="{{ p.id }}">{{ p.name }}</option>
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-3 col-lg-2">
+
+                            <label class="form-label">Quantity</label>
+
+                            <input type="number"
+                                   name="quantity"
+                                   class="form-control quantity"
+                                   min="1"
+                                   step="any"
+                                   placeholder="Qty"
+                                   required>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-3 col-lg-2">
+
+                            <label class="form-label">Purchase Price</label>
+
+                            <input type="number"
+                                   name="purchase_price"
+                                   class="form-control price"
+                                   min="0"
+                                   step="0.01"
+                                   placeholder="Price"
+                                   required>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-6 col-lg-2">
+
+                            <label class="form-label">Expiry Date</label>
+
+                            <input type="date"
+                                   name="expiry"
+                                   class="form-control"
+                                   required>
+
+                        </div>
+
+
+                        <div class="col-6 col-md-6 col-lg-2">
+
+                            <label class="form-label">Subtotal</label>
+
+                            <input type="text"
+                                   class="form-control subtotal"
+                                   value="0.00"
+                                   readonly>
+
+                        </div>
+
+
+                        <div class="col-12 col-lg-1">
+
+                            <button type="button"
+                                    class="remove-btn"
+                                    onclick="removeProduct(this)"
+                                    title="Remove Product">
+
+                                <i class="bi bi-trash3"></i>
+
+                            </button>
+
+                        </div>
+
                     </div>
-
-                    <div class="form-group">
-                        <label>Quantity</label>
-
-                        <input type="number" name="quantity"
-                               class="quantity"
-                               min="1" placeholder="Qty" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Purchase Price</label>
-
-                        <input type="number" name="purchase_price"
-                               class="price"
-                               min="0" step="0.01"
-                               placeholder="Price" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Expiry Date</label>
-
-                        <input type="date" name="expiry" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Subtotal</label>
-
-                        <input type="text" class="subtotal"
-                               value="0.00" readonly>
-                    </div>
-
-                    <button type="button"
-                            class="remove-btn"
-                            onclick="removeProduct(this)">
-                        ✕
-                    </button>
 
                 </div>
 
             </div>
 
+
+            <!-- Add Product Button -->
             <div class="add-product-area">
+
                 <button type="button" id="add-product" class="add-btn">
-                    + Add Another Product
+
+                    <i class="bi bi-plus-circle"></i>
+                    Add Another Product
+
                 </button>
+
             </div>
 
         </div>
 
+
         <!-- Payment Information -->
+        <div class="purchase-card">
 
-        <div class="card">
+            <div class="card-heading">
 
-            <div class="card-header">
                 <div>
-                    <h3>Payment Information</h3>
+                    <h5><i class="bi bi-cash-stack"></i> Payment Information</h5>
                     <p>Purchase payment summary</p>
                 </div>
+
             </div>
 
-            <div class="payment-grid">
 
-                <div class="form-group">
-                    <label>Total Amount</label>
+            <div class="row g-3">
 
-                    <input type="number" name="total_amount"
+                <div class="col-12 col-md-4">
+
+                    <label class="form-label">Total Amount</label>
+
+                    <input type="number"
+                           name="total_amount"
                            id="total_amount"
-                           value="0.00" readonly>
+                           class="form-control total-input"
+                           value="0.00"
+                           readonly>
+
                 </div>
 
-                <div class="form-group">
-                    <label>Paid Amount</label>
 
-                    <input type="number" name="paid_amount"
+                <div class="col-12 col-md-4">
+
+                    <label class="form-label">Paid Amount</label>
+
+                    <input type="number"
+                           name="paid_amount"
                            id="paid_amount"
-                           min="0" step="0.01" value="0">
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           value="0">
+
                 </div>
 
-                <div class="form-group">
-                    <label>Due Amount</label>
 
-                    <input type="number" id="due_amount"
-                           value="0.00" readonly>
+                <div class="col-12 col-md-4">
+
+                    <label class="form-label">Due Amount</label>
+
+                    <input type="number"
+                           id="due_amount"
+                           class="form-control due-input"
+                           value="0.00"
+                           readonly>
+
                 </div>
 
             </div>
 
-            <div class="form-group note-field">
-                <label>Purchase Note</label>
+
+            <!-- Purchase Note -->
+            <div class="mt-3">
+
+                <label class="form-label">Purchase Note</label>
 
                 <textarea name="note"
+                          class="form-control"
+                          rows="3"
                           placeholder="Write purchase note..."></textarea>
+
             </div>
 
+
+            <!-- Save Button -->
             <div class="save-area">
+
                 <button type="submit" class="save-btn">
+
+                    <i class="bi bi-check-circle"></i>
                     Save Purchase
+
                 </button>
+
             </div>
 
         </div>
@@ -213,17 +340,21 @@
 
 </div>
 
+
+<!-- JavaScript Libraries -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
+
 <script>
 
-    // Activate Search Dropdown
-
+    // Activate Select2 Search
     function activateSearch() {
 
-        $('.search-select').each(function() {
+        $('.search-select').each(function () {
 
             if (!$(this).hasClass('select2-hidden-accessible')) {
 
@@ -242,52 +373,8 @@
     activateSearch();
 
 
-    // Enter Key Navigation
-
-    document.addEventListener('keydown', function(e) {
-
-        if (e.key !== 'Enter') return;
-
-        if (e.target.tagName === 'TEXTAREA') return;
-
-        if (e.target.classList.contains('select2-search__field')) {
-
-            e.preventDefault();
-
-            return;
-
-        }
-
-        if (e.target.closest('.select2-container')) return;
-
-        const form = document.getElementById('purchase-form');
-
-        const fields = Array.from(
-            form.querySelectorAll(
-                'input:not([type="hidden"]):not([readonly]), select, textarea'
-            )
-        ).filter(field => {
-            return !field.disabled && field.offsetParent !== null;
-        });
-
-        const index = fields.indexOf(e.target);
-
-        if (index === -1) return;
-
-        e.preventDefault();
-
-        if (index < fields.length - 1) {
-
-            fields[index + 1].focus();
-
-        }
-
-    });
-
-
-    // Add Product Row
-
-    document.getElementById('add-product').addEventListener('click', function() {
+    // Add Another Product
+    document.getElementById('add-product').addEventListener('click', function () {
 
         const container = document.getElementById('product-container');
 
@@ -295,15 +382,23 @@
 
         const newRow = firstRow.cloneNode(true);
 
-        newRow.querySelectorAll('.select2-container').forEach(el => el.remove());
 
-        newRow.querySelectorAll('input').forEach(input => {
+        // Remove old Select2 containers
+        newRow.querySelectorAll('.select2-container').forEach(function (element) {
+            element.remove();
+        });
+
+
+        // Reset inputs
+        newRow.querySelectorAll('input').forEach(function (input) {
 
             input.value = input.classList.contains('subtotal') ? '0.00' : '';
 
         });
 
-        newRow.querySelectorAll('select').forEach(select => {
+
+        // Reset dropdowns
+        newRow.querySelectorAll('select').forEach(function (select) {
 
             select.value = '';
 
@@ -311,30 +406,46 @@
 
             select.removeAttribute('data-select2-id');
 
-            select.querySelectorAll('option').forEach(option => {
+            select.removeAttribute('aria-hidden');
+
+            select.removeAttribute('tabindex');
+
+            select.querySelectorAll('option').forEach(function (option) {
                 option.removeAttribute('data-select2-id');
             });
 
         });
 
+
         container.appendChild(newRow);
 
         activateSearch();
 
-        newRow.querySelector('select').focus();
+        calculateTotal();
+
+        newRow.querySelector('.select2-selection').focus();
 
     });
 
 
-    // Remove Product Row
-
+    // Remove Product
     function removeProduct(button) {
 
         const rows = document.querySelectorAll('.product-row');
 
         if (rows.length > 1) {
 
-            button.closest('.product-row').remove();
+            const row = button.closest('.product-row');
+
+            $(row).find('.search-select').each(function () {
+
+                if ($(this).hasClass('select2-hidden-accessible')) {
+                    $(this).select2('destroy');
+                }
+
+            });
+
+            row.remove();
 
             calculateTotal();
 
@@ -347,9 +458,8 @@
     }
 
 
-    // Calculate Subtotal
-
-    document.addEventListener('input', function(e) {
+    // Calculate Product Subtotal
+    document.addEventListener('input', function (e) {
 
         if (
             e.target.classList.contains('quantity') ||
@@ -366,12 +476,15 @@
                 row.querySelector('.price').value
             ) || 0;
 
+
             row.querySelector('.subtotal').value =
                 (quantity * price).toFixed(2);
+
 
             calculateTotal();
 
         }
+
 
         if (e.target.id === 'paid_amount') {
 
@@ -382,24 +495,27 @@
     });
 
 
-    // Calculate Total and Due
-
+    // Calculate Total and Due Amount
     function calculateTotal() {
 
         let total = 0;
 
-        document.querySelectorAll('.subtotal').forEach(input => {
+
+        document.querySelectorAll('.subtotal').forEach(function (input) {
 
             total += parseFloat(input.value) || 0;
 
         });
 
+
         const paid = parseFloat(
             document.getElementById('paid_amount').value
         ) || 0;
 
+
         document.getElementById('total_amount').value =
             total.toFixed(2);
+
 
         document.getElementById('due_amount').value =
             (total - paid).toFixed(2);
@@ -407,9 +523,60 @@
     }
 
 
-    // Save Only With Save Button
+    // Enter Key Navigation
+    document.addEventListener('keydown', function (e) {
 
-    document.getElementById('purchase-form').addEventListener('submit', function(e) {
+        if (e.key !== 'Enter') return;
+
+        if (e.target.tagName === 'TEXTAREA') return;
+
+        if (e.target.classList.contains('select2-search__field')) {
+            e.preventDefault();
+            return;
+        }
+
+        if (e.target.closest('.select2-container')) return;
+
+
+        const form = document.getElementById('purchase-form');
+
+
+        const fields = Array.from(
+            form.querySelectorAll(
+                'input:not([type="hidden"]):not([readonly]), select, textarea'
+            )
+        ).filter(function (field) {
+
+            return !field.disabled && field.offsetParent !== null;
+
+        });
+
+
+        const index = fields.indexOf(e.target);
+
+        if (index === -1) return;
+
+
+        e.preventDefault();
+
+
+        if (index < fields.length - 1) {
+
+            const nextField = fields[index + 1];
+
+            if ($(nextField).hasClass('search-select')) {
+                $(nextField).select2('open');
+            } else {
+                nextField.focus();
+            }
+
+        }
+
+    });
+
+
+    // Form Validation
+    document.getElementById('purchase-form').addEventListener('submit', function (e) {
 
         if (!this.checkValidity()) {
 
@@ -421,7 +588,42 @@
 
         }
 
+
+        const paid = parseFloat(
+            document.getElementById('paid_amount').value
+        ) || 0;
+
+        const total = parseFloat(
+            document.getElementById('total_amount').value
+        ) || 0;
+
+
+        if (paid < 0 || paid > total) {
+
+            e.preventDefault();
+
+            alert('Paid amount cannot be negative or greater than total amount.');
+
+            return;
+
+        }
+
+
+        const rows = document.querySelectorAll('.product-row');
+
+        if (rows.length === 0) {
+
+            e.preventDefault();
+
+            alert('Please add at least one product.');
+
+        }
+
     });
+
+
+    // Initial Calculation
+    calculateTotal();
 
 </script>
 
