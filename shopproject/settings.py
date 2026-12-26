@@ -39,9 +39,8 @@ ALLOWED_HOSTS = os.environ.get(
 
 
 CSRF_TRUSTED_ORIGINS = [
-    'https://myshop.onrender.com',
+    'https://myshop-nbbf.onrender.com',
 ]
-
 
 
 # Application definition
