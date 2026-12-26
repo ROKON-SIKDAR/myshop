@@ -11,6 +11,10 @@
     <title>Add New Product</title>
 
     <link rel="stylesheet" href="{% static 'css/add_product.css' %}">
+
+    <!-- Barcode Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
 </head>
 
 <body>
@@ -22,12 +26,14 @@
     <header class="page-header">
 
         <div class="header-content">
+
             <span class="header-icon">📦</span>
 
             <div>
                 <h2>Add New Product</h2>
                 <p>Manage your shop inventory</p>
             </div>
+
         </div>
 
         <a href="{% url 'index' %}" class="back-btn">
@@ -40,11 +46,15 @@
     <!-- Messages -->
 
     {% if messages %}
+
         {% for message in messages %}
+
             <div class="success-message">
                 {{ message }}
             </div>
+
         {% endfor %}
+
     {% endif %}
 
 
@@ -62,66 +72,126 @@
         <section class="form-section">
 
             <div class="section-heading">
+
                 <span class="section-number">01</span>
 
                 <div>
                     <h3>Basic Information</h3>
                     <p>Enter your product details</p>
                 </div>
+
             </div>
+
 
             <div class="form-grid">
 
+
                 <div class="form-group">
+
                     <label>Product Name *</label>
+
                     <input type="text"
                            name="name"
                            placeholder="Enter product name"
-                           required autofocus>
+                           required
+                           autofocus>
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Brand</label>
+
                     <input type="text"
                            name="brand"
                            placeholder="Enter brand name">
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Category</label>
+
                     <input type="text"
                            name="category"
                            placeholder="Category">
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Gender</label>
 
                     <select name="gender">
+
                         <option value="">Select Gender</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                         <option value="Unisex">Unisex</option>
+
                     </select>
+
                 </div>
 
+
+                <!-- Barcode Scanner -->
+
                 <div class="form-group">
+
                     <label>Barcode</label>
-                    <input type="text"
-                           name="barcode"
-                           placeholder="Enter barcode">
+
+                    <div class="barcode-input-group">
+
+                        <input type="text"
+                               name="barcode"
+                               id="barcode"
+                               placeholder="Enter or Scan Barcode"
+                               autocomplete="off">
+
+                        <button type="button"
+                                id="scanBarcode"
+                                class="scan-barcode-btn">
+
+                            📷 Scan
+
+                        </button>
+
+                    </div>
+
+                    <div id="barcode-reader"></div>
+
+                    <button type="button"
+                            id="stopBarcode"
+                            class="stop-scan-btn"
+                            style="display:none;">
+
+                        ✖ Stop Scanner
+
+                    </button>
+
+                    <small id="barcodeStatus"></small>
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Location</label>
+
                     <input type="text"
                            name="location"
                            placeholder="Shelf / Rack">
+
                 </div>
+
 
             </div>
 
         </section>
+
 
 
         <!-- 02 Pricing -->
@@ -129,48 +199,65 @@
         <section class="form-section">
 
             <div class="section-heading">
+
                 <span class="section-number">02</span>
 
                 <div>
                     <h3>Pricing Information</h3>
                     <p>Set purchase and selling prices</p>
                 </div>
+
             </div>
+
 
             <div class="form-grid">
 
+
                 <div class="form-group">
+
                     <label>Purchase Price *</label>
+
                     <input type="number"
                            name="purchase_price"
                            step="0.01"
                            min="0"
                            placeholder="0"
                            required>
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Sale Price *</label>
+
                     <input type="number"
                            name="sale_price"
                            step="0.01"
                            min="0"
                            placeholder="0"
                            required>
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Discount</label>
+
                     <input type="number"
                            name="discount"
                            step="0.01"
                            min="0"
                            placeholder="0">
+
                 </div>
+
 
             </div>
 
         </section>
+
 
 
         <!-- 03 Stock -->
@@ -178,42 +265,59 @@
         <section class="form-section">
 
             <div class="section-heading">
+
                 <span class="section-number">03</span>
 
                 <div>
                     <h3>Stock Information</h3>
                     <p>Manage opening inventory</p>
                 </div>
+
             </div>
+
 
             <div class="form-grid">
 
+
                 <div class="form-group">
+
                     <label>Opening Quantity *</label>
+
                     <input type="number"
                            name="quantity"
                            min="0"
                            placeholder="0">
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Low Stock Alert</label>
+
                     <input type="number"
                            name="low_stock_limit"
                            min="0"
                            placeholder="3">
+
                 </div>
 
+
                 <div class="form-group">
+
                     <label>Expiry Date *</label>
+
                     <input type="date"
                            name="expiry"
                            required>
+
                 </div>
+
 
             </div>
 
         </section>
+
 
 
         <!-- 04 Product Image -->
@@ -221,15 +325,19 @@
         <section class="form-section">
 
             <div class="section-heading">
+
                 <span class="section-number">04</span>
 
                 <div>
                     <h3>Product Image</h3>
                     <p>Capture or upload product photo</p>
                 </div>
+
             </div>
 
+
             <div class="image-upload-container">
+
 
                 <div class="image-preview" id="imagePreview">
 
@@ -243,6 +351,7 @@
 
                     </div>
 
+
                     <img id="previewImage"
                          src=""
                          alt="Product Preview">
@@ -250,7 +359,9 @@
                 </div>
 
 
+
                 <div class="image-upload-buttons">
+
 
                     <label for="cameraInput" class="camera-btn">
                         📷 Open Camera
@@ -264,6 +375,7 @@
                            hidden>
 
 
+
                     <label for="galleryInput" class="gallery-btn">
                         🖼 Choose Gallery
                     </label>
@@ -273,7 +385,9 @@
                            accept="image/*"
                            hidden>
 
+
                 </div>
+
 
 
                 <div class="image-actions" id="imageActions">
@@ -281,20 +395,27 @@
                     <button type="button"
                             id="changeImage"
                             class="change-btn">
+
                         Change Photo
+
                     </button>
+
 
                     <button type="button"
                             id="removeImage"
                             class="remove-btn">
+
                         Remove Photo
+
                     </button>
 
                 </div>
 
+
             </div>
 
         </section>
+
 
 
         <!-- 05 Description -->
@@ -302,13 +423,16 @@
         <section class="form-section">
 
             <div class="section-heading">
+
                 <span class="section-number">05</span>
 
                 <div>
                     <h3>Description</h3>
                     <p>Additional product information</p>
                 </div>
+
             </div>
+
 
             <div class="form-group">
 
@@ -323,38 +447,209 @@
         </section>
 
 
+
         <!-- Footer Buttons -->
 
         <div class="form-footer">
+
 
             <button type="reset" class="reset-btn">
                 Reset Form
             </button>
 
+
             <button type="submit" class="submit-btn">
                 + Add Product
             </button>
 
+
         </div>
+
 
     </form>
 
 </div>
 
 
+
 <!-- JavaScript -->
 
 <script>
 
+
+// =====================================
+// 1. Product Form
+// =====================================
+
 const productForm = document.getElementById("productForm");
 
+
+
+// =====================================
+// 2. Barcode Scanner
+// =====================================
+
+const barcodeInput = document.getElementById("barcode");
+
+const scanBarcodeBtn = document.getElementById("scanBarcode");
+
+const stopBarcodeBtn = document.getElementById("stopBarcode");
+
+const barcodeStatus = document.getElementById("barcodeStatus");
+
+let barcodeScanner = null;
+
+let scannerRunning = false;
+
+
+// Start Barcode Scanner
+
+scanBarcodeBtn.addEventListener("click", async function () {
+
+    if (scannerRunning) {
+        return;
+    }
+
+    if (typeof Html5Qrcode === "undefined") {
+
+        alert("Barcode Scanner Library could not load.");
+
+        return;
+
+    }
+
+    barcodeScanner = new Html5Qrcode("barcode-reader");
+
+    barcodeStatus.textContent = "Opening camera...";
+
+    try {
+
+        scannerRunning = true;
+
+        scanBarcodeBtn.style.display = "none";
+
+        stopBarcodeBtn.style.display = "block";
+
+        await barcodeScanner.start(
+
+            { facingMode: "environment" },
+
+            {
+                fps: 10,
+
+                qrbox: {
+                    width: 280,
+                    height: 120
+                }
+            },
+
+            async function (decodedText) {
+
+                barcodeInput.value = decodedText;
+
+                barcodeStatus.textContent = "Barcode scanned successfully!";
+
+                await stopScanner();
+
+                barcodeInput.focus();
+
+            },
+
+            function () {}
+
+        );
+
+        barcodeStatus.textContent = "Point camera at barcode.";
+
+    }
+
+    catch (error) {
+
+        scannerRunning = false;
+
+        scanBarcodeBtn.style.display = "block";
+
+        stopBarcodeBtn.style.display = "none";
+
+        barcodeStatus.textContent = "";
+
+        alert("Camera access failed. Allow camera permission and try again.");
+
+        if (barcodeScanner) {
+
+            barcodeScanner.clear().catch(() => {});
+
+            barcodeScanner = null;
+
+        }
+
+    }
+
+});
+
+
+// Stop Scanner
+
+async function stopScanner() {
+
+    if (barcodeScanner && scannerRunning) {
+
+        try {
+
+            await barcodeScanner.stop();
+
+            await barcodeScanner.clear();
+
+        }
+
+        catch (error) {
+
+            console.log(error);
+
+        }
+
+    }
+
+    scannerRunning = false;
+
+    barcodeScanner = null;
+
+    document.getElementById("barcode-reader").innerHTML = "";
+
+    scanBarcodeBtn.style.display = "block";
+
+    stopBarcodeBtn.style.display = "none";
+
+}
+
+
+// Stop Button
+
+stopBarcodeBtn.addEventListener("click", async function () {
+
+    await stopScanner();
+
+    barcodeStatus.textContent = "Scanner stopped.";
+
+});
+
+
+
+// =====================================
+// 3. Image Upload
+// =====================================
+
 const cameraInput = document.getElementById("cameraInput");
+
 const galleryInput = document.getElementById("galleryInput");
 
 const previewImage = document.getElementById("previewImage");
+
 const placeholder = document.getElementById("placeholder");
 
 const imageActions = document.getElementById("imageActions");
+
+let currentImageURL = null;
 
 
 // Image Preview
@@ -364,26 +659,42 @@ function showPreview(file) {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
+
         alert("Please select a valid image.");
+
         return;
+
     }
 
-    previewImage.src = URL.createObjectURL(file);
+    if (currentImageURL) {
+
+        URL.revokeObjectURL(currentImageURL);
+
+    }
+
+    currentImageURL = URL.createObjectURL(file);
+
+    previewImage.src = currentImageURL;
 
     previewImage.style.display = "block";
 
     placeholder.style.display = "none";
 
     imageActions.style.display = "flex";
+
 }
 
 
 // Camera Upload
 
-cameraInput.addEventListener("change", function() {
+cameraInput.addEventListener("change", function () {
 
     if (this.files.length > 0) {
+
+        galleryInput.value = "";
+
         showPreview(this.files[0]);
+
     }
 
 });
@@ -391,7 +702,7 @@ cameraInput.addEventListener("change", function() {
 
 // Gallery Upload
 
-galleryInput.addEventListener("change", function() {
+galleryInput.addEventListener("change", function () {
 
     if (this.files.length > 0) {
 
@@ -404,6 +715,7 @@ galleryInput.addEventListener("change", function() {
         cameraInput.files = dataTransfer.files;
 
         showPreview(file);
+
     }
 
 });
@@ -411,7 +723,7 @@ galleryInput.addEventListener("change", function() {
 
 // Change Image
 
-document.getElementById("changeImage").addEventListener("click", function() {
+document.getElementById("changeImage").addEventListener("click", function () {
 
     galleryInput.click();
 
@@ -420,63 +732,104 @@ document.getElementById("changeImage").addEventListener("click", function() {
 
 // Remove Image
 
-document.getElementById("removeImage").addEventListener("click", function() {
+document.getElementById("removeImage").addEventListener("click", function () {
 
     cameraInput.value = "";
+
     galleryInput.value = "";
 
     previewImage.src = "";
+
     previewImage.style.display = "none";
 
     placeholder.style.display = "flex";
 
     imageActions.style.display = "none";
 
+    if (currentImageURL) {
+
+        URL.revokeObjectURL(currentImageURL);
+
+        currentImageURL = null;
+
+    }
+
 });
 
 
-// Reset Form
 
-productForm.addEventListener("reset", function() {
+// =====================================
+// 4. Reset Form
+// =====================================
 
-    setTimeout(function() {
+productForm.addEventListener("reset", async function () {
+
+    await stopScanner();
+
+    setTimeout(function () {
 
         cameraInput.value = "";
+
         galleryInput.value = "";
 
         previewImage.src = "";
+
         previewImage.style.display = "none";
 
         placeholder.style.display = "flex";
 
         imageActions.style.display = "none";
 
+        barcodeStatus.textContent = "";
+
+        if (currentImageURL) {
+
+            URL.revokeObjectURL(currentImageURL);
+
+            currentImageURL = null;
+
+        }
+
     }, 10);
 
 });
 
 
-// Enter Key Navigation
 
-productForm.addEventListener("keydown", function(event) {
+// =====================================
+// 5. Enter Key Navigation
+// =====================================
+
+productForm.addEventListener("keydown", function (event) {
 
     if (event.key === "Enter") {
 
         const current = event.target;
 
         if (
+
             current.tagName === "TEXTAREA" ||
-            current.tagName === "BUTTON"
+
+            current.tagName === "BUTTON" ||
+
+            current.tagName === "SELECT"
+
         ) {
+
             return;
+
         }
 
         event.preventDefault();
 
         const fields = Array.from(
+
             this.querySelectorAll(
+
                 "input:not([type='hidden']):not([type='file']), select, textarea"
+
             )
+
         ).filter(field => !field.disabled);
 
         const index = fields.indexOf(current);
@@ -485,7 +838,9 @@ productForm.addEventListener("keydown", function(event) {
 
             fields[index + 1].focus();
 
-        } else {
+        }
+
+        else {
 
             this.querySelector(".submit-btn").focus();
 
@@ -495,8 +850,18 @@ productForm.addEventListener("keydown", function(event) {
 
 });
 
+
+
+// =====================================
+// 6. USB / Bluetooth Scanner
+// =====================================
+
+// Most USB and Bluetooth barcode scanners work
+// like a keyboard and enter the scanned number
+// directly into the barcode input.
+
 </script>
 
 </body>
-</html>
 
+</html>

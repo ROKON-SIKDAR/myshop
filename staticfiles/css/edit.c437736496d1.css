@@ -1,0 +1,498 @@
+
+/* ==========================
+   GLOBAL
+========================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+.page-container {
+    width: 100%;
+    max-width: 1250px;
+    margin: auto;
+    padding: 30px;
+}
+
+
+/* ==========================
+   HEADER
+========================== */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #dbeafe;
+    border-radius: 12px;
+    font-size: 26px;
+}
+
+.header-content h2 {
+    font-size: 23px;
+    margin-bottom: 5px;
+}
+
+.header-content p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.back-btn {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 11px 17px;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==========================
+   MESSAGES
+========================== */
+
+.success-message {
+    padding: 14px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+
+/* ==========================
+   FORM SECTION
+========================== */
+
+.form-section {
+    background: #ffffff;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.035);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 25px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.section-number {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 700;
+    border-radius: 10px;
+}
+
+.section-heading h3 {
+    font-size: 17px;
+    margin-bottom: 4px;
+}
+
+.section-heading p {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+
+/* ==========================
+   FORM GRID
+========================== */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    color: #1e293b;
+    background: #ffffff;
+    font-family: inherit;
+    transition: 0.2s;
+}
+
+.form-group input,
+.form-group select {
+    min-height: 45px;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: #94a3b8;
+}
+
+
+/* ==========================
+   PRODUCT IMAGE
+========================== */
+
+.image-upload-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    border: 2px dashed #cbd5e1;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.image-preview {
+    width: 100%;
+    max-width: 380px;
+    height: 250px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #e2e8f0;
+}
+
+.placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 15px;
+}
+
+.placeholder span {
+    font-size: 48px;
+}
+
+.placeholder h4 {
+    font-size: 16px;
+    color: #334155;
+}
+
+.placeholder p {
+    color: #64748b;
+    font-size: 12px;
+}
+
+#previewImage {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.image-upload-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.camera-btn,
+.gallery-btn {
+    padding: 14px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.camera-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.gallery-btn {
+    background: #0f766e;
+    color: white;
+}
+
+.camera-btn:hover {
+    background: #1d4ed8;
+}
+
+.gallery-btn:hover {
+    background: #115e59;
+}
+
+.image-actions {
+    display: none;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    flex-wrap: wrap;
+}
+
+.change-btn,
+.remove-btn {
+    padding: 11px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.change-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.remove-btn {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+
+/* ==========================
+   FOOTER BUTTONS
+========================== */
+
+.form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+}
+
+.reset-btn,
+.submit-btn {
+    padding: 14px 25px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.reset-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.submit-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.reset-btn:hover {
+    background: #cbd5e1;
+}
+
+.submit-btn:hover {
+    background: #1d4ed8;
+}
+
+
+/* ==========================
+   TABLET
+========================== */
+
+@media (max-width: 900px) {
+
+    .page-container {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-section {
+        padding: 20px;
+    }
+
+}
+
+
+/* ==========================
+   MOBILE
+========================== */
+
+@media (max-width: 600px) {
+
+    .page-container {
+        padding: 12px;
+    }
+
+    .page-header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .header-content h2 {
+        font-size: 19px;
+    }
+
+    .back-btn {
+        text-align: center;
+    }
+
+    .form-section {
+        padding: 17px 14px;
+        border-radius: 10px;
+    }
+
+    .section-heading {
+        margin-bottom: 20px;
+    }
+
+    .section-heading h3 {
+        font-size: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        font-size: 16px;
+    }
+
+    .image-upload-container {
+        padding: 12px;
+    }
+
+    .image-preview {
+        height: 210px;
+    }
+
+    .image-upload-buttons {
+        flex-direction: column;
+    }
+
+    .camera-btn,
+    .gallery-btn {
+        width: 100%;
+    }
+
+    .image-actions {
+        flex-direction: column;
+    }
+
+    .change-btn,
+    .remove-btn {
+        width: 100%;
+    }
+
+    .form-footer {
+        flex-direction: column-reverse;
+        padding: 15px;
+    }
+
+    .reset-btn,
+    .submit-btn {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================
+   SMALL MOBILE
+========================== */
+
+@media (max-width: 360px) {
+
+    .page-container {
+        padding: 8px;
+    }
+
+    .form-section {
+        padding: 13px 10px;
+    }
+
+    .header-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .header-content h2 {
+        font-size: 17px;
+    }
+
+}
+

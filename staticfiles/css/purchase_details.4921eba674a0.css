@@ -1,0 +1,239 @@
+
+/* ==============================
+   Global Style
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fb;
+    color: #263445;
+    padding: 25px 15px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1150px;
+    margin: auto;
+}
+
+/* ==============================
+   Page Header
+============================== */
+
+h2 {
+    font-size: 27px;
+    color: #172b4d;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+h3 {
+    color: #263b55;
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #e5eaf1;
+    margin: 22px 0;
+}
+
+/* ==============================
+   Invoice Information
+============================== */
+
+.container > p {
+    display: inline-block;
+    width: 32%;
+    background: #ffffff;
+    padding: 17px;
+    margin: 5px 0;
+    border: 1px solid #e8edf4;
+    border-radius: 9px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Product Table
+============================== */
+
+.container table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.container table thead {
+    background: #1e40af;
+    color: #ffffff;
+}
+
+.container table th {
+    padding: 15px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.container table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 14px;
+}
+
+.container table tbody tr:hover {
+    background: #f4f8ff;
+}
+
+.container table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ==============================
+   Total Amount Section
+============================== */
+
+.container > h3:nth-last-of-type(-n+3) {
+    text-align: right;
+    margin: 12px 0;
+    font-size: 16px;
+}
+
+.container > h3:nth-last-of-type(3) {
+    color: #263b55;
+}
+
+.container > h3:nth-last-of-type(2) {
+    color: #15803d;
+}
+
+.container > h3:nth-last-of-type(1) {
+    color: #dc2626;
+}
+
+/* ==============================
+   Back Button
+============================== */
+
+.container > a {
+    display: inline-block;
+    background: #1e40af;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.container > a:hover {
+    background: #172f82;
+    transform: translateY(-2px);
+}
+
+/* ==============================
+   Tablet Responsive
+============================== */
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 18px 12px;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+
+    .container > p {
+        width: 48%;
+    }
+
+    .container table {
+        min-width: 650px;
+    }
+
+    .container {
+        overflow-wrap: break-word;
+    }
+
+}
+
+/* ==============================
+   Mobile Responsive
+============================== */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 12px 8px;
+    }
+
+    h2 {
+        font-size: 21px;
+        margin-bottom: 15px;
+    }
+
+    h3 {
+        font-size: 16px;
+    }
+
+    .container > p {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        font-size: 13px;
+    }
+
+    .container table th,
+    .container table td {
+        padding: 11px 9px;
+        font-size: 12px;
+    }
+
+    .container > a {
+        width: 100%;
+        text-align: center;
+        padding: 13px;
+    }
+
+}
+
+/* ==============================
+   Print Style
+============================== */
+
+@media print {
+
+    body {
+        background: #ffffff;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 100%;
+    }
+
+    .container > a {
+        display: none;
+    }
+
+    .container table {
+        min-width: 100%;
+    }
+
+}
+

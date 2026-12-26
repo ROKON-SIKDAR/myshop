@@ -1,0 +1,197 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f4f6fb;
+    font-family: Arial, sans-serif;
+    color: #263247;
+}
+
+.customer-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 20px;
+}
+
+/* Header */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.page-header h3 {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.page-header p {
+    color: #7b8495;
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Cards */
+
+.customer-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 22px;
+    height: 100%;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+.card-title {
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 22px;
+    color: #263b63;
+}
+
+.card-title i {
+    color: #0d6efd;
+    margin-right: 6px;
+}
+
+/* Form */
+
+.form-label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.form-control {
+    min-height: 43px;
+    border-radius: 7px;
+}
+
+textarea.form-control {
+    min-height: auto;
+}
+
+.form-control:focus {
+    box-shadow: none;
+    border-color: #0d6efd;
+}
+
+/* List Header */
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.list-header h5 {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.list-header small {
+    color: #7b8495;
+}
+
+/* Search */
+
+.search-form {
+    margin-bottom: 20px;
+}
+
+.search-form .input-group-text {
+    background: #ffffff;
+}
+
+/* Table */
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.customer-table {
+    min-width: 550px;
+    margin-bottom: 0;
+}
+
+.customer-table thead th {
+    background: #f1f4fa;
+    color: #475570;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 14px 12px;
+    white-space: nowrap;
+}
+
+.customer-table tbody td {
+    padding: 13px 12px;
+    font-size: 14px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.customer-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.customer-name {
+    font-weight: 600;
+    color: #263b63;
+}
+
+.empty-icon {
+    font-size: 35px;
+    color: #aab3c2;
+}
+
+/* Buttons */
+
+.btn {
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 767px) {
+
+    .customer-container {
+        padding: 12px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+    }
+
+    .page-header h3 {
+        font-size: 21px;
+    }
+
+    .page-header .btn {
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .customer-card {
+        padding: 15px;
+    }
+
+    .card-title {
+        font-size: 17px;
+    }
+
+    .list-header h5 {
+        font-size: 17px;
+    }
+
+    .search-form .btn {
+        font-size: 12px;
+    }
+}
+

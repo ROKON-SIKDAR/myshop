@@ -1,0 +1,371 @@
+
+/* ===============================
+   Customer Payment - MyShop
+================================ */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #f4f6fb;
+    font-family: Arial, sans-serif;
+    color: #263247;
+}
+
+.payment-container {
+    padding: 25px;
+}
+
+/* Header */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-header h4 {
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #172b4d;
+}
+
+.page-header p {
+    color: #8993a4;
+    margin: 0;
+}
+
+/* Customer List Button */
+
+.customer-list-btn {
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+    white-space: nowrap;
+}
+
+.customer-list-btn:hover {
+    background: #1d4ed8;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Customer Card */
+
+.customer-card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+}
+
+.customer-icon {
+    width: 60px;
+    height: 60px;
+    background: #e8efff;
+    color: #2563eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    font-size: 30px;
+    flex-shrink: 0;
+}
+
+.customer-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.customer-info h5 {
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.customer-info p {
+    margin-bottom: 5px;
+    color: #7b8798;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.due-box {
+    background: #fff1f0;
+    padding: 15px 22px;
+    border-radius: 10px;
+    text-align: center;
+    min-width: 160px;
+}
+
+.due-box span {
+    color: #e05252;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.due-box h3 {
+    color: #dc2626;
+    font-weight: 700;
+    margin: 5px 0 0;
+}
+
+/* Content Card */
+
+.content-card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    height: 100%;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #edf0f5;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.card-heading h5 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    color: #263247;
+}
+
+/* Form */
+
+.form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.form-control {
+    padding: 11px 13px;
+    border: 1px solid #dce2eb;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.payment-btn {
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: none;
+}
+
+/* Payment Details */
+
+.payment-details {
+    padding: 5px 0;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 16px 5px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span {
+    color: #7b8798;
+    font-size: 14px;
+}
+
+.detail-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.paid-amount {
+    color: #16a34a !important;
+    font-weight: 700;
+}
+
+/* Empty Details */
+
+.empty-details {
+    text-align: center;
+    padding: 55px 10px;
+    color: #9ca3af;
+}
+
+.empty-details i {
+    font-size: 42px;
+}
+
+.empty-details h6 {
+    color: #475569;
+    margin-top: 12px;
+    font-weight: 700;
+}
+
+.empty-details p {
+    font-size: 13px;
+}
+
+/* Payment History */
+
+.history-card {
+    margin-top: 25px;
+    height: auto;
+}
+
+.history-count {
+    background: #e8efff;
+    color: #2563eb;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.table {
+    margin-bottom: 0;
+    min-width: 650px;
+}
+
+.table thead th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 14px;
+    white-space: nowrap;
+}
+
+.table tbody td {
+    padding: 14px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.table tbody tr:hover {
+    background: #f8faff;
+}
+
+.view-btn {
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+/* Tablet */
+
+@media (max-width: 991px) {
+
+    .payment-container {
+        padding: 18px;
+    }
+
+    .content-card {
+        padding: 18px;
+    }
+
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+
+    .payment-container {
+        padding: 12px;
+    }
+
+    .page-header {
+        align-items: flex-start;
+    }
+
+    .page-header h4 {
+        font-size: 18px;
+    }
+
+    .page-header p {
+        font-size: 12px;
+    }
+
+    .customer-list-btn {
+        padding: 9px 11px;
+        font-size: 12px;
+    }
+
+    .customer-card {
+        padding: 15px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .customer-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 24px;
+    }
+
+    .customer-info h5 {
+        font-size: 16px;
+    }
+
+    .customer-info p {
+        font-size: 12px;
+    }
+
+    .due-box {
+        width: 100%;
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .due-box h3 {
+        font-size: 23px;
+    }
+
+    .content-card {
+        padding: 15px;
+    }
+
+    .card-heading h5 {
+        font-size: 15px;
+    }
+
+    .detail-row {
+        padding: 13px 0;
+    }
+
+    .detail-row span,
+    .detail-row strong {
+        font-size: 12px;
+    }
+
+    .history-count {
+        font-size: 10px;
+        padding: 5px 8px;
+    }
+
+}
+

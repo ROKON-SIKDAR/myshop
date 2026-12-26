@@ -1,0 +1,347 @@
+/* =========================
+   Main Page
+========================= */
+
+body {
+    background: #f4f6f9;
+    font-family: Arial, sans-serif;
+    color: #212529;
+}
+
+.receipt-page {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.page-header h3 {
+    font-weight: 700;
+    font-size: 23px;
+}
+
+.page-header p {
+    font-size: 14px;
+}
+
+/* =========================
+   Receipt Common
+========================= */
+
+.receipt-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding: 15px;
+}
+
+.receipt {
+    background: #ffffff;
+    color: #000000;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,0.10);
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.receipt-80 {
+    width: 80mm;
+}
+
+.receipt-58 {
+    width: 58mm;
+    padding: 12px;
+    font-size: 12px;
+}
+
+.receipt-A4 {
+    width: 190mm;
+    min-height: 270mm;
+    padding: 30px;
+}
+
+/* =========================
+   Header
+========================= */
+
+.shop-header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.shop-header h2 {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.shop-header p {
+    font-size: 14px;
+    margin-top: 5px;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.receipt-line {
+    border-top: 1px dashed #555;
+    margin: 12px 0;
+}
+
+/* =========================
+   Information Rows
+========================= */
+
+.info-row,
+.amount-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-size: 13px;
+    align-items: flex-start;
+}
+
+.info-row strong,
+.amount-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.supplier-info h5,
+.section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.payment-details {
+    margin-top: 10px;
+}
+
+.paid-row {
+    color: #198754;
+    font-weight: 700;
+}
+
+.current-due {
+    font-size: 16px;
+    font-weight: 800;
+    color: #dc3545;
+    margin-top: 12px;
+}
+
+/* =========================
+   Note
+========================= */
+
+.note-section {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.note-section p {
+    margin-top: 5px;
+    margin-bottom: 0;
+}
+
+/* =========================
+   Footer
+========================= */
+
+.receipt-footer {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.receipt-footer h6 {
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+
+.receipt-footer p {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.receipt-footer small {
+    font-size: 10px;
+    color: #555;
+}
+
+/* =========================
+   Buttons
+========================= */
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.action-buttons .btn {
+    padding: 11px 18px;
+    font-weight: 600;
+    border-radius: 7px;
+}
+
+/* =========================
+   A4 Receipt
+========================= */
+
+.receipt-A4 .shop-header h2 {
+    font-size: 32px;
+}
+
+.receipt-A4 .shop-header p {
+    font-size: 18px;
+}
+
+.receipt-A4 .info-row,
+.receipt-A4 .amount-row {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.receipt-A4 .supplier-info h5,
+.receipt-A4 .section-title {
+    font-size: 19px;
+}
+
+.receipt-A4 .current-due {
+    font-size: 21px;
+}
+
+.receipt-A4 .note-section {
+    font-size: 16px;
+}
+
+.receipt-A4 .receipt-footer h6 {
+    font-size: 22px;
+}
+
+/* =========================
+   58mm Receipt
+========================= */
+
+.receipt-58 .shop-header h2 {
+    font-size: 19px;
+}
+
+.receipt-58 .shop-header p {
+    font-size: 11px;
+}
+
+.receipt-58 .info-row,
+.receipt-58 .amount-row {
+    font-size: 10px;
+    gap: 4px;
+    margin-bottom: 7px;
+}
+
+.receipt-58 .supplier-info h5,
+.receipt-58 .section-title {
+    font-size: 12px;
+}
+
+.receipt-58 .current-due {
+    font-size: 12px;
+}
+
+.receipt-58 .note-section {
+    font-size: 10px;
+}
+
+.receipt-58 .receipt-footer h6 {
+    font-size: 14px;
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 576px) {
+
+    .receipt-page {
+        padding: 12px !important;
+    }
+
+    .page-header h3 {
+        font-size: 19px;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons .btn {
+        width: 100%;
+    }
+
+    .receipt-wrapper {
+        padding: 8px 0;
+    }
+
+}
+
+/* =========================
+   Print Settings
+========================= */
+
+@media print {
+
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .receipt-page {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .no-print,
+    .page-header {
+        display: none !important;
+    }
+
+    .receipt-wrapper {
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .receipt {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        border: none !important;
+        page-break-inside: avoid;
+    }
+
+    .receipt-58 {
+        width: 54mm !important;
+        padding: 2mm !important;
+    }
+
+    .receipt-80 {
+        width: 76mm !important;
+        padding: 3mm !important;
+    }
+
+    .receipt-A4 {
+        width: 100% !important;
+        min-height: 0 !important;
+        padding: 10mm !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+
