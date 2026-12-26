@@ -72,15 +72,25 @@
 
         </div>
 
-        <a href="#" class="nav-link">
+        <a href="{% url 'sale_list' %}" class="nav-link">
             <i class="bi bi-cart-check"></i>
             <span>Sales</span>
         </a>
 
+
+
+        <a href="{% url 'salereturn_view' %}" class="nav-link">
+            <i class="bi bi-arrow-return-left"></i>
+            <span>Sale-Returns</span>
+        </a>
+
         <a href="#" class="nav-link">
             <i class="bi bi-arrow-return-left"></i>
-            <span>Returns</span>
+            <span>Supplier-Returns</span>
         </a>
+
+        
+
 
         <a href="{% url 'customer_list' %}" class="nav-link">
             <i class="bi bi-people"></i>

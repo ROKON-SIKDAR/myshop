@@ -1,0 +1,97 @@
+
+body {
+    background: #f4f6f9;
+    font-family: Arial, sans-serif;
+    color: #333;
+}
+
+.return-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.return-header h4 {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.return-header p {
+    color: #777;
+    margin: 0;
+    font-size: 14px;
+}
+
+.return-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+}
+
+.return-card .card-header {
+    background: #fff;
+    font-weight: 700;
+    padding: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.return-card label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.form-control,
+.form-select {
+    min-height: 40px;
+    font-size: 14px;
+}
+
+.table th {
+    background: #f1f4f8;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.table td {
+    min-width: 100px;
+}
+
+.table td:first-child {
+    min-width: 200px;
+}
+
+.total-input {
+    font-size: 22px;
+    font-weight: 700;
+    color: #198754;
+    min-height: 50px;
+}
+
+.btn {
+    font-size: 14px;
+}
+
+@media(max-width: 768px) {
+
+    .return-header h4 {
+        font-size: 19px;
+    }
+
+    .return-header {
+        align-items: flex-start;
+    }
+
+    .return-card .card-body {
+        padding: 12px;
+    }
+
+    #returnTable {
+        min-width: 750px;
+    }
+
+}
+

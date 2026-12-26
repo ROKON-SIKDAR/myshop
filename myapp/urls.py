@@ -19,6 +19,7 @@ urlpatterns = [
     path('product_status/', views.product_status, name='product_status'),
 
     path('new_sale/', views.new_sale, name='new_sale'),
+    path('sale_list/', views.sale_list, name='sale_list'),
 
     path('sale-details/<int:id>/', views.sale_details, name='sale_details'),
 
@@ -36,4 +37,7 @@ urlpatterns = [
     path('supplier_delete/<int:id>/', views.supplier_delete, name='supplier_delete'),
     path('supplier_edit/<int:id>/', views.supplier_edit, name='supplier_edit'),
 
+    path('salereturn/<int:id>/', views.salereturn, name='salereturn'),
+    path('salereturn-view/', views.salereturn_view, name='salereturn_view'),
+    
 ]

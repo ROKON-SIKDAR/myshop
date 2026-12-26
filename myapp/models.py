@@ -74,7 +74,6 @@ class Product(models.Model):
             return "Valid"
 
 
-
 class Supplier(models.Model):
     name = models.CharField(max_length=200, unique=True)
     phone = models.CharField(max_length=20, null=True, blank=True)
@@ -83,6 +82,7 @@ class Supplier(models.Model):
 
     def __str__(self):
         return self.name
+
     
 class SupplierPayment(models.Model):
     supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name='payments')
@@ -168,7 +168,6 @@ class CustomerPayment(models.Model):
         return f'{self.customer.name} - {self.amount}'
     
 
-
 class Sale(models.Model):
     customer = models.ForeignKey(Customer, on_delete=models.SET_NULL, null=True, blank=True, related_name='sales')
     invoice_number = models.CharField(max_length=100, blank=True, null=True, unique=True)
@@ -189,11 +188,10 @@ class Sale(models.Model):
                 number = last_sale.id + 1
             else:
                 number = 1
-            self.invoice_number = f'INV-{number:08d}'
+            self.invoice_number = f'INV-{number:04d}'
 
         self.due_amount = self.total_amount - self.discount - self.paid_amount
         super().save(*args, **kwargs)
-
 
    
 class SaleItems(models.Model):
@@ -211,5 +209,42 @@ class SaleItems(models.Model):
         self.subtotal = self.quantity * self.sale_price - self.discount
         super().save(*args, **kwargs)
 
+
+class SaleReturn(models.Model):
+    salereturn = models.ForeignKey(Sale, on_delete=models.PROTECT, related_name='returns')
+    return_number = models.CharField(max_length=25, null=True, blank=True, unique=True)
+    rtn_date = models.DateTimeField(auto_now_add=True)
+    rtn_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    note = models.CharField(max_length=300, null=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.return_number:
+            last_return = SaleReturn.objects.order_by('-id').first()
+            if last_return:
+                next_number = last_return.id + 1
+            else:
+                next_number = 1
+
+            self.return_number = f'RTN-{next_number: 04d}'
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.return_number
+
+
+class SaleReturnitem(models.Model):
+    salereturn = models.ForeignKey(SaleReturn, on_delete=models.PROTECT, related_name='returnitems')
+    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name='salereturnproduct')
+    quantity = models.DecimalField(max_digits=12, decimal_places=2)
+    price = models.DecimalField(max_digits=12, decimal_places=2)
+    subtotal = models.DecimalField(max_digits=12, decimal_places=2)
+
+
+    def __str__(self):
+        return f'{self.salereturn.return_number} - {self.product.name}'
+    
+    
+    
 
     

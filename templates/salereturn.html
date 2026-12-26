@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Sale Return</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'salereturn.css' %}">
+</head>
+
+<body>
+
+<div class="container-fluid py-3">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">
+            <i class="bi bi-arrow-return-left"></i>
+            Sale Return
+        </h4>
+
+        <a href="{% url 'sale_list' %}" class="btn btn-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+
+    <!-- Sale Information -->
+
+    <div class="card mb-3">
+        <div class="card-header fw-bold">
+            Sale Information
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+
+                <div class="col-md-3 col-6">
+                    <label class="text-muted">Invoice Number</label>
+                    <div class="fw-bold">
+                        {{ sale_obj.invoice_number }}
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <label class="text-muted">Sale Date</label>
+                    <div class="fw-bold">
+                        {{ sale_obj.sale_date }}
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <label class="text-muted">Customer</label>
+                    <div class="fw-bold">
+                        {{ sale_obj.customer|default:"Walk-in Customer" }}
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-6">
+                    <label class="text-muted">Sale Total</label>
+                    <div class="fw-bold text-success">
+                        {{ sale_obj.total }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Return Form -->
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="card">
+
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Return Products</strong>
+
+                <button type="button" class="btn btn-primary btn-sm" id="addProduct">
+                    <i class="bi bi-plus-lg"></i> Add Product
+                </button>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle text-center" id="returnTable">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th style="min-width:200px;">Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Discount</th>
+                                <th>Subtotal</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productRows">
+
+                            <tr class="product-row">
+
+                                <td>
+                                    <select name="product" class="form-select product-select" required>
+                                        <option value="">Select Product</option>
+
+                                        {% for item in sale_obj.items.all %}
+                                            <option
+                                                value="{{ item.product.id }}"
+                                                data-price="{{ item.sale_price }}"
+                                                data-discount="{{ item.discount_list }}"
+                                            >
+                                                {{ item.product.name }}
+                                            </option>
+                                        {% endfor %}
+
+                                    </select>
+                                </td>
+
+                                <td>
+                                    <input type="number"
+                                           name="quantity"
+                                           class="form-control quantity"
+                                           value="1"
+                                           min="0.01"
+                                           step="0.01"
+                                           required>
+                                </td>
+
+                                <td>
+                                    <input type="number"
+                                           name="price"
+                                           class="form-control price"
+                                           step="0.01"
+                                           min="0"
+                                           required>
+                                </td>
+
+                                <td>
+                                    <input type="number"
+                                           name="discount"
+                                           class="form-control discount"
+                                           step="0.01"
+                                           min="0"
+                                           value="0"
+                                           required>
+                                </td>
+
+                                <td>
+                                    <span class="subtotal fw-bold">0.00</span>
+                                </td>
+
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm remove-row">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- Grand Discount -->
+
+                <div class="row justify-content-end mt-3">
+
+                    <div class="col-md-4">
+
+                        <div class="mb-3">
+                            <label class="form-label">Grand Discount</label>
+
+                            <input type="number"
+                                   name="greand_discount"
+                                   id="grandDiscount"
+                                   class="form-control"
+                                   value="0"
+                                   min="0"
+                                   step="0.01">
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>Total Return:</strong>
+                            <strong id="totalAmount">0.00</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2 text-danger">
+                            <strong>Grand Discount:</strong>
+                            <strong id="discountAmount">0.00</strong>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between fs-5">
+                            <strong>Net Return:</strong>
+                            <strong class="text-success" id="netAmount">0.00</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Note -->
+
+                <div class="mt-3">
+                    <label class="form-label">Note</label>
+
+                    <textarea name="note"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Return note..."></textarea>
+                </div>
+
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a href="{% url 'sale_list' %}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i>
+                        Submit Return
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+const productRows = document.getElementById('productRows');
+const addProduct = document.getElementById('addProduct');
+
+function calculateTotal() {
+
+    let total = 0;
+
+    document.querySelectorAll('.product-row').forEach(row => {
+
+        let quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+        let price = parseFloat(row.querySelector('.price').value) || 0;
+        let discount = parseFloat(row.querySelector('.discount').value) || 0;
+
+        let subtotal = (quantity * price) - (quantity * discount);
+
+        row.querySelector('.subtotal').innerText = subtotal.toFixed(2);
+
+        total += subtotal;
+
+    });
+
+    let grandDiscount = parseFloat(document.getElementById('grandDiscount').value) || 0;
+
+    let net = total - grandDiscount;
+
+    document.getElementById('totalAmount').innerText = total.toFixed(2);
+    document.getElementById('discountAmount').innerText = grandDiscount.toFixed(2);
+    document.getElementById('netAmount').innerText = net.toFixed(2);
+}
+
+
+// Product Selection
+
+function productSelection(row) {
+
+    let select = row.querySelector('.product-select');
+
+    select.addEventListener('change', function() {
+
+        let option = this.options[this.selectedIndex];
+
+        row.querySelector('.price').value = option.dataset.price || 0;
+        row.querySelector('.discount').value = option.dataset.discount || 0;
+
+        calculateTotal();
+
+    });
+
+}
+
+
+// Input Calculation
+
+document.addEventListener('input', function(e) {
+
+    if (
+        e.target.classList.contains('quantity') ||
+        e.target.classList.contains('price') ||
+        e.target.classList.contains('discount') ||
+        e.target.id === 'grandDiscount'
+    ) {
+        calculateTotal();
+    }
+
+});
+
+
+// Add Product
+
+addProduct.addEventListener('click', function() {
+
+    let firstRow = document.querySelector('.product-row');
+
+    let newRow = firstRow.cloneNode(true);
+
+    newRow.querySelector('.product-select').selectedIndex = 0;
+    newRow.querySelector('.quantity').value = 1;
+    newRow.querySelector('.price').value = '';
+    newRow.querySelector('.discount').value = 0;
+    newRow.querySelector('.subtotal').innerText = '0.00';
+
+    productRows.appendChild(newRow);
+
+    productSelection(newRow);
+
+    calculateTotal();
+
+});
+
+
+// Remove Product
+
+document.addEventListener('click', function(e) {
+
+    let button = e.target.closest('.remove-row');
+
+    if (button) {
+
+        let rows = document.querySelectorAll('.product-row');
+
+        if (rows.length > 1) {
+            button.closest('.product-row').remove();
+        } else {
+            let row = button.closest('.product-row');
+
+            row.querySelector('.product-select').selectedIndex = 0;
+            row.querySelector('.quantity').value = 1;
+            row.querySelector('.price').value = '';
+            row.querySelector('.discount').value = 0;
+        }
+
+        calculateTotal();
+
+    }
+
+});
+
+
+// Initialize
+
+document.querySelectorAll('.product-row').forEach(row => {
+    productSelection(row);
+});
+
+calculateTotal();
+
+</script>
+
+</body>
+</html>

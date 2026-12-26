@@ -7,6 +7,9 @@ from django.db import transaction
 from decimal import Decimal, InvalidOperation 
 from django.utils import timezone
 from datetime import timedelta
+from django.utils.dateparse import parse_date
+from datetime import datetime
+from datetime import date
 from .models import *
 
 # Create your views here.
@@ -41,7 +44,7 @@ def index(reqest):
         
     context = {
         'count': count,
-        'product': product,
+        'product': products,
         'count_purches': count_purches,
         'out_of_stock': out_of_stock,
         'low_stock': low_stock,
@@ -51,6 +54,7 @@ def index(reqest):
 
     return render(reqest, 'index.html', context)
 
+@transaction.atomic
 def add_product(request):
     if request.method == 'POST':
         name = request.POST.get('name')
@@ -87,6 +91,7 @@ def add_product(request):
 
     return render(request, 'add_product.html')
 
+@transaction.atomic
 def product_list(request):
 
     search = request.GET.get('search', '').strip()
@@ -133,6 +138,7 @@ def product_list(request):
 
     return render(request, 'product_list.html', context)
 
+@transaction.atomic
 def product_status(request):
     products = Product.objects.all()
 
@@ -180,6 +186,7 @@ def product_status(request):
 
     return render(request, 'product_status.html', contains)
 
+@transaction.atomic
 def edit(request, id):
 
     product = Product.objects.get(id=id)
@@ -249,7 +256,7 @@ def delete(request, id):
 
     return render(request, 'delete.html', {'product': product})
 
-
+@transaction.atomic
 def supplier_list(request):
     search = request.GET.get('search', '')
 
@@ -268,6 +275,7 @@ def supplier_list(request):
     }
     return render(request, 'supplier_list.html', context)
 
+@transaction.atomic
 def supplier(request):
     search = request.GET.get('search', '')
     supplier = Supplier.objects.all().order_by('name')
@@ -295,6 +303,7 @@ def supplier(request):
             messages.error(request, 'Supplier name is required!')
     return render(request, 'supplier.html', {'supplier': supplier, 'search': search, 'counts': counts})
 
+@transaction.atomic
 def supplierpayment(request, id):
     try:
 
@@ -328,6 +337,7 @@ def supplierpayment(request, id):
         return redirect('supplier')
     return render(request, 'supplierpayment.html', {'Supplier': Supplier_obj, 'supplierpayment': supplierpayment})
 
+@transaction.atomic
 def supplier_recipts(request, id):
     supplierpayment = SupplierPayment.objects.get(id=id)
 
@@ -344,12 +354,13 @@ def supplier_recipts(request, id):
 
     return render(request, 'supplier_recipts.html', context)
 
+@transaction.atomic
 def supplier_delete(request, id):
     supplier = Supplier.objects.get(id=id)
     supplier.delete()
     return redirect('supplier_list')
 
-
+@transaction.atomic
 def supplier_edit(request, id):
     supplier = Supplier.objects.get(id=id)
     
@@ -370,7 +381,7 @@ def supplier_edit(request, id):
         
     return render(request, 'supplier_edit.html', {'supplier': supplier})
 
-
+@transaction.atomic
 def purchaseitems(request):
     supplier_search = request.GET.get('supplier_search', '')
     product_search = request.GET.get('product_search', '')
@@ -472,6 +483,7 @@ def purchaseitems(request):
 
     return render(request, 'purchaseitems.html', context)
 
+@transaction.atomic
 def purchase_history(request):
     search = request.GET.get('search', '')
     purchase = Purchase.objects.all().order_by('-id')
@@ -489,6 +501,7 @@ def purchase_history(request):
         }
     return render(request, 'purchase_history.html', context)
 
+@transaction.atomic
 def purchasedetails(request, id):
 
     purchase = Purchase.objects.get(id=id)
@@ -505,6 +518,7 @@ def purchasedetails(request, id):
     return render(
         request, 'purchase_details.html', context)
 
+@transaction.atomic
 def purchase_delete(request, id):
 
     purchase = Purchase.objects.get(id=id)
@@ -513,8 +527,7 @@ def purchase_delete(request, id):
 
     return redirect('purchase_history')
 
-
-
+@transaction.atomic
 def new_sale(request):
     search = request.GET.get('search', '').strip()
     customer = Customer.objects.all()
@@ -595,8 +608,9 @@ def new_sale(request):
                       raise ValueError('Invalid quantity')
 
                     subtotal = quantity * sale_price
-                    subtotal -= discount_item
+                    subtotal -= discount_item * quantity
                     total_amount += subtotal
+
 
 
 
@@ -618,9 +632,14 @@ def new_sale(request):
             
 
                 total_amount -= discount
+                
                 if paid_amount < 0 or paid_amount > total_amount:
                     raise ValueError('invalide amount check')
                 due = total_amount - paid_amount
+
+                if not customer_obj and paid_amount != total_amount:
+                   raise ValueError('Without customer, full payment is required')
+
 
                 sale_obj.total_amount = total_amount
                 sale_obj.save()
@@ -649,13 +668,50 @@ def new_sale(request):
     'search': search
 })
 
+@transaction.atomic
 def sale_details(request, id):
     sale_obj = Sale.objects.get(id=id)
     sale_items = SaleItems.objects.filter(sale=sale_obj).select_related('product')
     
     return render(request, 'sale_details.html', {'sale_obj': sale_obj, 'sale_items': sale_items})
 
+@transaction.atomic
+def sale_list(request):
 
+    sale_list = Sale.objects.all().order_by('-id')
+
+    search_date = request.GET.get('date', '').strip()
+    search_INV = request.GET.get('INV', '').strip()
+
+    if search_date or search_INV:
+
+        filters = Q()
+
+        if search_date:
+            try:
+                datetime.strptime(search_date, '%Y-%m-%d')
+
+                filters |= Q(sale_date__date=search_date)
+
+            except ValueError:
+                messages.error(
+                    request,
+                    'Invalid date! Please select a valid date.'
+                )
+
+        if search_INV:
+            filters |= Q(invoice_number__icontains=search_INV)
+
+        if filters:
+            sale_list = sale_list.filter(filters)
+
+    return render(request, 'sale_list.html', {
+        'sale_list': sale_list,
+        'search_date': search_date,
+        'search_INV': search_INV,
+    })
+
+@transaction.atomic
 def customer(request):
     customers = Customer.objects.all().order_by('name')
     try:
@@ -675,6 +731,7 @@ def customer(request):
 
     return render(request, 'customer.html', {'customers': customers,})
 
+@transaction.atomic
 def customer_list(request):
 
     search = request.GET.get('search', '').strip()
@@ -700,6 +757,7 @@ def customer_list(request):
     return render(request, 'customer_list.html', {'customers': customers, 'search': search
 })
 
+@transaction.atomic
 def customer_edit(request, id):
     data = Customer.objects.get(id=id)
     if request.method == 'POST':
@@ -717,11 +775,13 @@ def customer_edit(request, id):
 
     return render(request, 'customer_edit.html', {'data': data})
 
+@transaction.atomic
 def customer_delete(request, id):
     deta = Customer.objects.get(id=id)
     deta.delete()
     return redirect('customer')
 
+@transaction.atomic
 def customer_details(request, id):
     customer = Customer.objects.get(id=id)
     invoice = Sale.objects.filter(customer=customer).order_by('-id')
@@ -735,6 +795,7 @@ def customer_details(request, id):
     }
     return render(request, 'customer_details.html', context)
 
+@transaction.atomic
 def customerpayment(request, id):
     customerobj = Customer.objects.get(id=id)
     if request.method == 'POST':
@@ -774,6 +835,7 @@ def customerpayment(request, id):
 
     return render(request, 'customerpayment.html', {'customer': customerobj, 'payment': payment, 'payment_obj': payment_obj})
 
+@transaction.atomic
 def customer_recipts(request, id):
 
     try:
@@ -792,6 +854,168 @@ def customer_recipts(request, id):
         'previous_due': previous_due,
         'paid_amount': paid_amount,
         'current_due': current_due,
+    })
+
+
+
+@transaction.atomic
+def salereturn(request, id):
+
+    # Step 1: Sale Invoice খুঁজে বের করা
+    try:
+        sale_obj = Sale.objects.get(id=id)
+
+    except Sale.DoesNotExist:
+        messages.error(request, 'Sale Not Found')
+        return redirect('sale_list')
+
+    # Step 2: POST Request
+    if request.method == 'POST':
+
+        product_list = request.POST.getlist('product')
+        quantity_list = request.POST.getlist('quantity')
+
+        note = request.POST.get('note', '')
+
+        # Step 3: Product ও Quantity সংখ্যা মিলানো
+        if len(product_list) != len(quantity_list):
+            messages.error(request, 'Invalid Return Data')
+            return redirect('salereturn', id=id)
+
+        if not product_list:
+            messages.error(request, 'Please Select Product')
+            return redirect('salereturn', id=id)
+
+        # Step 4: Return করার আগে সব হিসাব যাচাই
+        return_data = []
+        total_return_amount = Decimal('0.00')
+
+        for product_id, quantity_value in zip(
+            product_list, quantity_list
+        ):
+
+            try:
+                quantity = Decimal(quantity_value)
+
+                if quantity <= 0:
+                    raise ValueError
+
+                product = Product.objects.get(id=product_id)
+
+                # এই Invoice-এ Product কত পিস বিক্রি হয়েছিল
+                sale_item = SaleItems.objects.get(
+                    sale=sale_obj,
+                    product=product
+                )
+
+                sold_quantity = sale_item.quantity
+
+                # আগে কত পিস Return হয়েছে
+                already_returned = (
+                    SaleReturnitem.objects.filter(
+                        salereturn__salereturn=sale_obj,
+                        product=product
+                    ).aggregate(
+                        total=Sum('quantity')
+                    )['total'] or Decimal('0')
+                )
+
+                # এখন কত পিস Return করা যাবে
+                remaining_quantity = (
+                    sold_quantity - already_returned
+                )
+
+                if quantity > remaining_quantity:
+                    messages.error(
+                        request,
+                        f'{product.name}: Only '
+                        f'{remaining_quantity} pieces can be returned.'
+                    )
+                    return redirect('salereturn', id=id)
+
+                # Sale-এর Discount বাদ দিয়ে প্রকৃত বিক্রয়মূল্য
+                return_price = (
+                    sale_item.sale_price - sale_item.discount
+                )
+
+                if return_price < 0:
+                    messages.error(
+                        request,
+                        'Invalid Sale Discount'
+                    )
+                    return redirect('salereturn', id=id)
+
+                # Refund Amount
+                subtotal = quantity * return_price
+
+                total_return_amount += subtotal
+
+                return_data.append({
+                    'product': product,
+                    'quantity': quantity,
+                    'price': return_price,
+                    'subtotal': subtotal,
+                })
+
+            except (
+                Product.DoesNotExist,
+                SaleItems.DoesNotExist,
+                ValueError,
+                InvalidOperation
+            ):
+                messages.error(request, 'Invalid Product or Quantity')
+                return redirect('salereturn', id=id)
+
+        # Step 5: Return Invoice তৈরি
+        return_obj = SaleReturn.objects.create(
+            salereturn=sale_obj,
+            rtn_amount=total_return_amount,
+            note=note
+        )
+
+        # Step 6: Return Items তৈরি এবং Stock বৃদ্ধি
+        for item in return_data:
+
+            SaleReturnitem.objects.create(
+                salereturn=return_obj,
+                product=item['product'],
+                quantity=item['quantity'],
+                price=item['price'],
+                subtotal=item['subtotal']
+            )
+
+            # Product Stock বৃদ্ধি
+            product = item['product']
+            product.quantity += item['quantity']
+            product.save(update_fields=['quantity'])
+
+        messages.success(
+            request,
+            'Sale Return Successfully Completed!'
+        )
+
+        return redirect('sale_list')
+
+    # Step 7: GET Request
+    sale_items = SaleItems.objects.filter(
+        sale=sale_obj
+    ).select_related('product')
+
+    return render(request, 'salereturn.html', {
+        'sale_obj': sale_obj,
+        'sale_items': sale_items,
+    })
+
+
+
+
+
+@transaction.atomic
+def salereturn_view(request):
+    salereturn = SaleReturn.objects.all().order_by('-id')
+
+    return render(request, 'salereturn_view.html', {
+        'salereturn': salereturn
     })
 
 

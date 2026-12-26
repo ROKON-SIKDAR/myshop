@@ -9,16 +9,12 @@
 
     <title>New Sale | MyShop</title>
 
-    <!-- CSS -->
     <link rel="stylesheet" href="{% static 'css/new_sale.css' %}">
 
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <!-- Barcode Scanner Library -->
     <script src="https://unpkg.com/html5-qrcode"></script>
-
 </head>
 
 <body>
@@ -27,17 +23,18 @@
 
     <!-- HEADER -->
     <div class="page-header">
+
         <div>
             <h1>New Sale</h1>
             <p>Create customer invoice</p>
         </div>
 
         <a href="{% url 'index' %}" class="back-btn">
-            <i class="bi bi-arrow-left"></i>
-            Dashboard
+            <i class="bi bi-arrow-left"></i> Dashboard
         </a>
-    </div>
 
+        
+    </div>
 
     <!-- MESSAGES -->
     {% if messages %}
@@ -48,11 +45,8 @@
         {% endfor %}
     {% endif %}
 
-
     <form method="POST" id="saleForm">
-
         {% csrf_token %}
-
 
         <!-- CUSTOMER -->
         <div class="card">
@@ -63,12 +57,10 @@
             </h2>
 
             <div class="add-customer-area">
-
                 <a href="#" class="add-customer-btn">
                     <i class="bi bi-person-plus-fill"></i>
                     Add Customer
                 </a>
-
             </div>
 
             <div class="customer-search-area">
@@ -80,8 +72,7 @@
                        placeholder="Search customer name..."
                        autocomplete="off">
 
-                <div id="customerResults"
-                     class="search-results"></div>
+                <div id="customerResults" class="search-results"></div>
 
                 <input type="hidden"
                        name="customer"
@@ -95,25 +86,20 @@
 
         </div>
 
-
         <!-- PRODUCTS -->
         <div class="card">
 
             <div class="section-header">
-
                 <div>
                     <h2>
                         <i class="bi bi-cart3"></i>
                         Sale Products
                     </h2>
-
                     <p>Search products or scan barcode</p>
                 </div>
-
             </div>
 
-
-            <!-- BARCODE SCANNER -->
+            <!-- BARCODE -->
             <div class="barcode-box">
 
                 <label>
@@ -121,94 +107,63 @@
                     Barcode Scanner
                 </label>
 
-
                 <div class="barcode-input-area">
 
-                    <!-- LARGE BARCODE ICON -->
                     <span class="barcode-icon">
                         <i class="bi bi-upc-scan"></i>
                     </span>
-
 
                     <input type="text"
                            id="barcodeSearch"
                            placeholder="Scan barcode here..."
                            autocomplete="off">
 
-
-                    <!-- SCANNER FOCUS -->
                     <button type="button"
                             id="focusScanner"
-                            class="scanner-btn"
-                            title="Focus Barcode Scanner">
-
+                            class="scanner-btn">
                         <i class="bi bi-upc-scan"></i>
-
                     </button>
 
                 </div>
 
-
-                <!-- CAMERA BUTTONS -->
                 <div class="scanner-actions">
 
                     <button type="button"
                             id="startCamera"
                             class="camera-btn">
-
                         <i class="bi bi-camera-fill"></i>
                         Open Mobile Camera
-
                     </button>
-
 
                     <button type="button"
                             id="stopCamera"
                             class="stop-camera-btn"
                             hidden>
-
                         <i class="bi bi-camera-video-off"></i>
                         Stop Camera
-
                     </button>
 
                 </div>
-
 
                 <small>
                     USB / Bluetooth scanner: Scan and press Enter.
                     Mobile camera: Scan automatically.
                 </small>
 
-
-                <!-- CAMERA PANEL -->
-                <div id="cameraPanel"
-                     class="camera-panel"
-                     hidden>
+                <div id="cameraPanel" class="camera-panel" hidden>
 
                     <div class="camera-header">
-
-                        <strong>
-                            <i class="bi bi-camera-video"></i>
-                            Barcode Camera Scanner
-                        </strong>
-
-                        <span id="cameraStatus">
-                            Starting camera...
-                        </span>
-
+                        <strong>Barcode Camera Scanner</strong>
+                        <span id="cameraStatus">Starting camera...</span>
                     </div>
 
                     <div id="reader"></div>
 
-                    <p>
-                        Hold barcode clearly in front of your camera.
-                    </p>
+                    <p>Hold barcode clearly in front of your camera.</p>
 
                 </div>
 
             </div>
-
 
             <!-- PRODUCT TABLE -->
             <div class="table-wrapper">
@@ -231,36 +186,25 @@
 
                 </table>
 
-
                 <div id="emptyMessage" class="empty-message">
-
                     <i class="bi bi-cart-x"></i>
-
                     Search or scan a product to start sale.
-
                 </div>
-
-                <br>
 
             </div>
 
-
-            <!-- ADD PRODUCT -->
             <div class="add-product-area">
 
                 <button type="button"
                         id="addProduct"
                         class="add-btn">
-
                     <i class="bi bi-plus-circle-fill"></i>
                     Add Product
-
                 </button>
 
             </div>
 
         </div>
-
 
         <!-- PAYMENT -->
         <div class="card">
@@ -270,96 +214,69 @@
                 Payment Information
             </h2>
 
-
             <div class="payment-grid">
 
-
                 <div class="payment-box">
-
                     <label>Subtotal</label>
-
                     <input type="text"
                            id="subtotal"
                            value="0.00"
                            readonly>
-
                 </div>
 
-
                 <div class="payment-box">
-
                     <label>Invoice Discount</label>
-
                     <input type="number"
                            name="discount"
                            id="invoiceDiscount"
                            value="0"
                            min="0"
                            step="0.01">
-
                 </div>
 
-
                 <div class="payment-box">
-
                     <label>Total Amount</label>
-
                     <input type="text"
                            id="totalAmount"
                            value="0.00"
                            readonly>
-
                 </div>
 
-
                 <div class="payment-box">
-
                     <label>Paid Amount</label>
-
                     <input type="number"
                            name="paid_amount"
                            id="paidAmount"
                            value="0"
                            min="0"
                            step="0.01">
-
                 </div>
 
-
                 <div class="payment-box due-box">
-
                     <label>Due Amount</label>
-
                     <input type="text"
                            id="dueAmount"
                            value="0.00"
                            readonly>
-
                 </div>
-
 
             </div>
 
         </div>
 
-
         <!-- SUBMIT -->
         <div class="submit-section">
 
             <button type="submit" class="submit-btn">
-
                 <i class="bi bi-check-circle-fill"></i>
                 Complete Sale
-
             </button>
 
         </div>
 
-
     </form>
 
 </div>
-
 
 
 <!-- CUSTOMER DATA -->
@@ -375,7 +292,6 @@
     {% endfor %}
 
 </div>
-
 
 
 <!-- PRODUCT DATA -->
@@ -398,87 +314,66 @@
 </div>
 
 
-
 <script>
 
-// =================================
+// ========================================
 // ELEMENTS
-// =================================
+// ========================================
 
 const productRows = document.getElementById('productRows');
 
 const customerSearch = document.getElementById('customerSearch');
-
 const customerResults = document.getElementById('customerResults');
-
 const customerId = document.getElementById('customerId');
-
 const selectedCustomer = document.getElementById('selectedCustomer');
 
 const barcodeSearch = document.getElementById('barcodeSearch');
 
 const invoiceDiscount = document.getElementById('invoiceDiscount');
-
 const paidAmount = document.getElementById('paidAmount');
 
 const saleForm = document.getElementById('saleForm');
-
 const emptyMessage = document.getElementById('emptyMessage');
 
 const cameraPanel = document.getElementById('cameraPanel');
-
 const cameraStatus = document.getElementById('cameraStatus');
 
 const startCameraBtn = document.getElementById('startCamera');
-
 const stopCameraBtn = document.getElementById('stopCamera');
 
 
-// =================================
-// CUSTOMER DATA
-// =================================
+// ========================================
+// DATA
+// ========================================
 
 const customers = Array.from(
     document.querySelectorAll('#customerData .customer-item')
-).map(function(item) {
+).map(item => ({
+    id: item.dataset.id,
+    name: item.dataset.name
+}));
 
-    return {
-        id: item.dataset.id,
-        name: item.dataset.name
-    };
-
-});
-
-
-// =================================
-// PRODUCT DATA
-// =================================
 
 const products = Array.from(
     document.querySelectorAll('#productData .product-item')
-).map(function(item) {
-
-    return {
-        id: item.dataset.id,
-        name: item.dataset.name,
-        brand: item.dataset.brand,
-        barcode: item.dataset.barcode,
-        price: Number(item.dataset.price),
-        discount: Number(item.dataset.discount),
-        stock: Number(item.dataset.stock)
-    };
-
-});
+).map(item => ({
+    id: item.dataset.id,
+    name: item.dataset.name,
+    brand: item.dataset.brand,
+    barcode: item.dataset.barcode,
+    price: Number(item.dataset.price),
+    discount: Number(item.dataset.discount),
+    stock: Number(item.dataset.stock)
+}));
 
 
-// =================================
+// ========================================
 // CUSTOMER SEARCH
-// =================================
+// ========================================
 
 customerSearch.addEventListener('input', function() {
 
     customerId.value = '';
-
     selectedCustomer.textContent = 'Walk-in Customer';
 
     const search = this.value.trim().toLowerCase();
@@ -486,41 +381,31 @@ customerSearch.addEventListener('input', function() {
     customerResults.innerHTML = '';
 
     if (!search) {
-
         customerResults.style.display = 'none';
-
         return;
-
     }
 
-    const matched = customers.filter(function(item) {
-
-        return item.name.toLowerCase().includes(search);
-
-    });
+    const matched = customers.filter(customer =>
+        customer.name.toLowerCase().includes(search)
+    );
 
     customerResults.style.display = 'block';
 
     if (!matched.length) {
-
         customerResults.textContent = 'No customer found';
-
         return;
-
     }
 
-    matched.forEach(function(customer) {
+    matched.forEach(customer => {
 
         const result = document.createElement('div');
 
         result.className = 'result-item';
-
         result.textContent = customer.name;
 
         result.addEventListener('click', function() {
 
             customerId.value = customer.id;
-
             customerSearch.value = customer.name;
 
             selectedCustomer.textContent =
@@ -537,9 +422,9 @@ customerSearch.addEventListener('input', function() {
 });
 
 
-// =================================
+// ========================================
 // ADD PRODUCT ROW
-// =================================
+// ========================================
 
 function addProductRow() {
 
@@ -550,7 +435,6 @@ function addProductRow() {
     row.innerHTML = `
 
         <td>
-
             <div class="search-area">
 
                 <input type="text"
@@ -567,19 +451,13 @@ function addProductRow() {
                 <small class="selected-product"></small>
 
             </div>
-
         </td>
 
-
         <td>
-
             <span class="stock-value">0</span>
-
         </td>
 
-
         <td>
-
             <input type="number"
                    name="quantity"
                    class="quantity"
@@ -587,12 +465,9 @@ function addProductRow() {
                    min="1"
                    step="1"
                    required>
-
         </td>
 
-
         <td>
-
             <input type="number"
                    name="sale_price"
                    class="sale-price"
@@ -600,38 +475,25 @@ function addProductRow() {
                    min="0"
                    step="0.01"
                    required>
-
         </td>
 
-
         <td>
-
             <input type="number"
                    name="discount_list"
                    class="item-discount"
                    value="0.00"
-                   placeholder="Discount"
                    min="0"
                    step="0.01">
-
         </td>
 
-
         <td>
-
             <span class="row-subtotal">0.00</span>
-
         </td>
 
-
         <td>
-
             <button type="button" class="remove-btn">
-
                 <i class="bi bi-trash3-fill"></i>
-
             </button>
-
         </td>
 
     `;
@@ -645,18 +507,15 @@ function addProductRow() {
 }
 
 
-// =================================
+// ========================================
 // SELECT PRODUCT
-// =================================
+// ========================================
 
 function selectProduct(row, product) {
 
     if (product.stock <= 0) {
-
         alert('Product out of stock!');
-
         return false;
-
     }
 
     row.querySelector('.product-id').value = product.id;
@@ -670,18 +529,11 @@ function selectProduct(row, product) {
 
     row.querySelector('.quantity').max = product.stock;
 
-
-    // SALE PRICE
-
     row.querySelector('.sale-price').value =
         product.price.toFixed(2);
 
-
-    // AUTOMATIC PRODUCT DISCOUNT
-
     row.querySelector('.item-discount').value =
         product.discount.toFixed(2);
-
 
     row.querySelector('.product-results').style.display = 'none';
 
@@ -692,9 +544,9 @@ function selectProduct(row, product) {
 }
 
 
-// =================================
+// ========================================
 // PRODUCT SEARCH
-// =================================
+// ========================================
 
 productRows.addEventListener('input', function(event) {
 
@@ -707,13 +559,9 @@ productRows.addEventListener('input', function(event) {
         const results = row.querySelector('.product-results');
 
         row.querySelector('.product-id').value = '';
-
         row.querySelector('.selected-product').textContent = '';
-
         row.querySelector('.stock-value').textContent = '0';
-
         row.querySelector('.sale-price').value = '0';
-
         row.querySelector('.item-discount').value = '0';
 
         results.innerHTML = '';
@@ -721,25 +569,17 @@ productRows.addEventListener('input', function(event) {
         const search = input.value.trim().toLowerCase();
 
         if (!search) {
-
             results.style.display = 'none';
-
             calculateTotal();
-
             return;
-
         }
 
-        const matched = products.filter(function(product) {
+        const matched = products.filter(product => {
 
             return (
-
                 product.name.toLowerCase().includes(search) ||
-
                 product.brand.toLowerCase().includes(search) ||
-
                 product.barcode.toLowerCase() === search
-
             );
 
         });
@@ -747,33 +587,25 @@ productRows.addEventListener('input', function(event) {
         results.style.display = 'block';
 
         if (!matched.length) {
-
             results.textContent = 'No product found';
-
+            calculateTotal();
             return;
-
         }
 
-        matched.forEach(function(product) {
+        matched.forEach(product => {
 
             const result = document.createElement('div');
 
             result.className = 'result-item';
 
             result.textContent =
-
                 product.name +
-
                 ' | Stock: ' + product.stock +
-
                 ' | Price: ' + product.price.toFixed(2) +
-
                 ' | Discount: ' + product.discount.toFixed(2);
 
             result.addEventListener('click', function() {
-
                 selectProduct(row, product);
-
             });
 
             results.appendChild(result);
@@ -784,25 +616,19 @@ productRows.addEventListener('input', function(event) {
 
 
     if (
-
         input.classList.contains('quantity') ||
-
         input.classList.contains('sale-price') ||
-
         input.classList.contains('item-discount')
-
     ) {
-
         calculateTotal();
-
     }
 
 });
 
 
-// =================================
+// ========================================
 // ADD PRODUCT BUTTON
-// =================================
+// ========================================
 
 document.getElementById('addProduct').addEventListener('click', function() {
 
@@ -813,46 +639,39 @@ document.getElementById('addProduct').addEventListener('click', function() {
 });
 
 
-// =================================
-// ADD SCANNED PRODUCT
-// =================================
+// ========================================
+// BARCODE PRODUCT ADD
+// ========================================
 
 function addProductToSale(product) {
 
     if (product.stock <= 0) {
-
         alert('Product out of stock!');
-
         return false;
-
     }
 
     let existingRow = null;
 
     const rows = productRows.querySelectorAll('.product-row');
 
-    rows.forEach(function(row) {
+    rows.forEach(row => {
 
         if (row.querySelector('.product-id').value === product.id) {
-
             existingRow = row;
-
         }
 
     });
 
     if (existingRow) {
 
-        const quantityInput = existingRow.querySelector('.quantity');
+        const quantityInput =
+            existingRow.querySelector('.quantity');
 
         const quantity = Number(quantityInput.value) || 0;
 
         if (quantity + 1 > product.stock) {
-
             alert('Not enough stock!');
-
             return false;
-
         }
 
         quantityInput.value = quantity + 1;
@@ -861,32 +680,23 @@ function addProductToSale(product) {
 
         let emptyRow = null;
 
-        rows.forEach(function(row) {
+        rows.forEach(row => {
 
             if (
-
                 !emptyRow &&
-
                 !row.querySelector('.product-id').value
-
             ) {
-
                 emptyRow = row;
-
             }
 
         });
 
         if (!emptyRow) {
-
             emptyRow = addProductRow();
-
         }
 
         if (!selectProduct(emptyRow, product)) {
-
             return false;
-
         }
 
     }
@@ -898,24 +708,19 @@ function addProductToSale(product) {
 }
 
 
-// =================================
+// ========================================
 // BARCODE SCAN
-// =================================
+// ========================================
 
 function scanBarcode(barcode) {
 
-    const product = products.find(function(item) {
-
-        return item.barcode.trim() === barcode.trim();
-
-    });
+    const product = products.find(item =>
+        item.barcode.trim() === barcode.trim()
+    );
 
     if (!product) {
-
         alert('Barcode not found: ' + barcode);
-
         return false;
-
     }
 
     return addProductToSale(product);
@@ -923,9 +728,9 @@ function scanBarcode(barcode) {
 }
 
 
-// =================================
+// ========================================
 // USB / BLUETOOTH SCANNER
-// =================================
+// ========================================
 
 barcodeSearch.addEventListener('keydown', function(event) {
 
@@ -940,50 +745,40 @@ barcodeSearch.addEventListener('keydown', function(event) {
     scanBarcode(barcode);
 
     this.value = '';
-
     this.focus();
 
 });
 
 
-// =================================
-// SCANNER FOCUS
-// =================================
+// ========================================
+// FOCUS SCANNER
+// ========================================
 
 document.getElementById('focusScanner').addEventListener('click', function() {
-
     barcodeSearch.focus();
-
 });
 
 
-// =================================
-// MOBILE CAMERA SCANNER
-// =================================
+// ========================================
+// MOBILE CAMERA
+// ========================================
 
 let html5QrCode = null;
-
 let cameraRunning = false;
 
 let lastCameraBarcode = '';
-
 let lastCameraScanTime = 0;
-
 
 startCameraBtn.addEventListener('click', async function() {
 
     if (cameraRunning) return;
 
     if (typeof Html5Qrcode === 'undefined') {
-
         alert('Camera scanner library could not load.');
-
         return;
-
     }
 
     cameraPanel.hidden = false;
-
     startCameraBtn.disabled = true;
 
     cameraStatus.textContent = 'Starting camera...';
@@ -997,13 +792,9 @@ startCameraBtn.addEventListener('click', async function() {
             { facingMode: 'environment' },
 
             {
-
                 fps: 10,
-
                 qrbox: { width: 280, height: 150 },
-
                 aspectRatio: 1.5
-
             },
 
             function(decodedText) {
@@ -1015,49 +806,32 @@ startCameraBtn.addEventListener('click', async function() {
                 const now = Date.now();
 
                 if (
-
                     barcode === lastCameraBarcode &&
-
                     now - lastCameraScanTime < 1500
-
                 ) {
-
                     return;
-
                 }
 
                 lastCameraBarcode = barcode;
-
                 lastCameraScanTime = now;
 
                 const success = scanBarcode(barcode);
 
-                if (success) {
-
-                    cameraStatus.textContent =
-                        'Scanned: ' + barcode;
-
-                } else {
-
-                    cameraStatus.textContent =
-                        'Not added: ' + barcode;
-
-                }
+                cameraStatus.textContent = success
+                    ? 'Scanned: ' + barcode
+                    : 'Not added: ' + barcode;
 
             },
 
             function(errorMessage) {
-
                 // Ignore normal scanning errors.
-
             }
 
         );
 
         cameraRunning = true;
 
-        cameraStatus.textContent =
-            'Camera running - Ready to scan';
+        cameraStatus.textContent = 'Camera running - Ready to scan';
 
         stopCameraBtn.hidden = false;
 
@@ -1071,6 +845,8 @@ startCameraBtn.addEventListener('click', async function() {
 
         console.error(error);
 
+        html5QrCode = null;
+
     }
 
     startCameraBtn.disabled = false;
@@ -1078,37 +854,29 @@ startCameraBtn.addEventListener('click', async function() {
 });
 
 
-// =================================
+// ========================================
 // STOP CAMERA
-// =================================
+// ========================================
 
 stopCameraBtn.addEventListener('click', stopCamera);
-
 
 async function stopCamera() {
 
     if (html5QrCode && cameraRunning) {
 
         try {
-
             await html5QrCode.stop();
-
-            html5QrCode.clear();
-
+            await html5QrCode.clear();
         } catch (error) {
-
             console.error(error);
-
         }
 
     }
 
     cameraRunning = false;
-
     html5QrCode = null;
 
     cameraPanel.hidden = true;
-
     stopCameraBtn.hidden = true;
 
     startCameraBtn.disabled = false;
@@ -1118,36 +886,30 @@ async function stopCamera() {
 }
 
 
-// =================================
+// ========================================
 // REMOVE PRODUCT
-// =================================
+// ========================================
 
 productRows.addEventListener('click', function(event) {
 
-    if (
+    const removeButton = event.target.closest('.remove-btn');
 
-        event.target.closest('.remove-btn')
+    if (!removeButton) return;
 
-    ) {
+    removeButton.closest('.product-row').remove();
 
-        event.target.closest('.product-row').remove();
-
-        if (productRows.children.length === 0) {
-
-            emptyMessage.style.display = 'block';
-
-        }
-
-        calculateTotal();
-
+    if (productRows.children.length === 0) {
+        emptyMessage.style.display = 'block';
     }
+
+    calculateTotal();
 
 });
 
 
-// =================================
+// ========================================
 // CALCULATE TOTAL
-// =================================
+// ========================================
 
 function calculateTotal() {
 
@@ -1163,13 +925,18 @@ function calculateTotal() {
         const price =
             Number(row.querySelector('.sale-price').value) || 0;
 
-        const discount =
+        const itemDiscount =
             Number(row.querySelector('.item-discount').value) || 0;
 
 
-        // ITEM DISCOUNT IS TOTAL DISCOUNT FOR THIS ROW
+        // Product Total
+        const productTotal = quantity * price;
 
-        const rowTotal = (quantity * price) - discount;
+        // Total Product Discount
+        const totalItemDiscount = quantity * itemDiscount;
+
+        // Final Row Subtotal
+        const rowTotal = productTotal - totalItemDiscount;
 
         row.querySelector('.row-subtotal').textContent =
             rowTotal.toFixed(2);
@@ -1179,15 +946,25 @@ function calculateTotal() {
     });
 
 
-    const discount = Number(invoiceDiscount.value) || 0;
+    // Invoice Discount
+    const discount =
+        Number(invoiceDiscount.value) || 0;
 
+
+    // Total Amount
     const total = subtotal - discount;
 
-    const paid = Number(paidAmount.value) || 0;
 
+    // Paid Amount
+    const paid =
+        Number(paidAmount.value) || 0;
+
+
+    // Due Amount
     const due = total - paid;
 
 
+    // Display Amounts
     document.getElementById('subtotal').value =
         subtotal.toFixed(2);
 
@@ -1200,29 +977,27 @@ function calculateTotal() {
 }
 
 
-// =================================
+// ========================================
 // PAYMENT EVENTS
-// =================================
+// ========================================
 
 invoiceDiscount.addEventListener('input', calculateTotal);
 
 paidAmount.addEventListener('input', calculateTotal);
 
 
-// =================================
+// ========================================
 // FORM VALIDATION
-// =================================
+// ========================================
 
-saleForm.addEventListener('submit', async function(event) {
+saleForm.addEventListener('submit', function(event) {
 
+    // Remove empty rows
     const rows = Array.from(
         productRows.querySelectorAll('.product-row')
     );
 
-
-    // REMOVE EMPTY ROWS
-
-    rows.forEach(function(row) {
+    rows.forEach(row => {
 
         const productId =
             row.querySelector('.product-id').value;
@@ -1231,14 +1006,13 @@ saleForm.addEventListener('submit', async function(event) {
             row.querySelector('.product-search').value.trim();
 
         if (!productId && !search) {
-
             row.remove();
-
         }
 
     });
 
 
+    // Recalculate
     calculateTotal();
 
 
@@ -1248,16 +1022,14 @@ saleForm.addEventListener('submit', async function(event) {
     let invalid = remainingRows.length === 0;
 
 
-    remainingRows.forEach(function(row) {
+    remainingRows.forEach(row => {
 
         const productId =
             row.querySelector('.product-id').value;
 
-        const product = products.find(function(item) {
-
-            return item.id === productId;
-
-        });
+        const product = products.find(item =>
+            item.id === productId
+        );
 
         const quantity =
             Number(row.querySelector('.quantity').value);
@@ -1287,12 +1059,10 @@ saleForm.addEventListener('submit', async function(event) {
 
             itemDiscount < 0 ||
 
-            itemDiscount > quantity * price
+            itemDiscount > price
 
         ) {
-
             invalid = true;
-
         }
 
     });
@@ -1335,14 +1105,16 @@ saleForm.addEventListener('submit', async function(event) {
 
         alert('Please check product and payment information.');
 
+        return;
+
     }
 
 });
 
 
-// =================================
+// ========================================
 // INITIAL ROW
-// =================================
+// ========================================
 
 addProductRow();
 
@@ -1352,3 +1124,4 @@ calculateTotal();
 
 </body>
 </html>
+
