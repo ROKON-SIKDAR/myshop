@@ -74,7 +74,7 @@ def add_product(request):
         low_stock_limit = request.POST.get('low_stock_limit') or 3
         gender = request.POST.get('gender')
         description = request.POST.get('description')
-        barcode = request.POST.get('barcode')
+        barcode = request.POST.get('barcode') or None
         if barcode and Product.objects.filter(barcode=barcode).exists():
           messages.error(request, 'This barcode already exists! Please use another barcode.')
           return redirect('add_product')

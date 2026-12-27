@@ -731,21 +731,58 @@ function scanBarcode(barcode) {
 // ========================================
 // USB / BLUETOOTH SCANNER
 // ========================================
+// ========================================
+// USB / BLUETOOTH AUTO BARCODE SCANNER
+// ========================================
 
-barcodeSearch.addEventListener('keydown', function(event) {
+let barcodeTimer = null;
 
-    if (event.key !== 'Enter') return;
+barcodeSearch.addEventListener('input', function() {
 
-    event.preventDefault();
+    clearTimeout(barcodeTimer);
 
     const barcode = this.value.trim();
 
     if (!barcode) return;
 
-    scanBarcode(barcode);
+    // Scanner input শেষ হওয়ার জন্য অপেক্ষা
+    barcodeTimer = setTimeout(function() {
 
-    this.value = '';
-    this.focus();
+        const scannedBarcode = barcodeSearch.value.trim();
+
+        if (!scannedBarcode) return;
+
+        scanBarcode(scannedBarcode);
+
+        barcodeSearch.value = '';
+
+        barcodeSearch.focus();
+
+    }, 150);
+
+});
+
+
+// Enter চাপলেও কাজ করবে
+barcodeSearch.addEventListener('keydown', function(event) {
+
+    if (event.key === 'Enter') {
+
+        event.preventDefault();
+
+        clearTimeout(barcodeTimer);
+
+        const barcode = this.value.trim();
+
+        if (!barcode) return;
+
+        scanBarcode(barcode);
+
+        this.value = '';
+
+        this.focus();
+
+    }
 
 });
 

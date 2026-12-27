@@ -18,7 +18,7 @@ class Product(models.Model):
 
     location = models.CharField(max_length=100, blank=True, null=True)
 
-    expiry = models.DateField()
+    expiry = models.DateField(blank=True, null=True)
 
     purchase_price = models.DecimalField(max_digits=10, decimal_places=2, default=0)
 
