@@ -66,7 +66,7 @@ def add_product(request):
         category = request.POST.get('category')
         image = request.FILES.get('image')
         location = request.POST.get('location')
-        expiry = request.POST.get('expiry')
+        expiry = request.POST.get('expiry') or None
         purchase_price = request.POST.get('purchase_price') or 0
         sale_price = request.POST.get('sale_price') or 0
         discount = request.POST.get('discount') or 0

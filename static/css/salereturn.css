@@ -1,97 +1,189 @@
 
 body {
     background: #f4f6f9;
+    color: #212529;
     font-family: Arial, sans-serif;
-    color: #333;
 }
 
-.return-header {
+.page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
-    gap: 10px;
+    gap: 12px;
+    flex-wrap: wrap;
 }
 
-.return-header h4 {
-    font-weight: 700;
-    margin-bottom: 5px;
-}
-
-.return-header p {
-    color: #777;
-    margin: 0;
-    font-size: 14px;
-}
-
-.return-card {
+.custom-card {
     border: none;
-    border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
     overflow: hidden;
 }
 
-.return-card .card-header {
+.custom-card .card-header {
     background: #fff;
-    font-weight: 700;
-    padding: 14px;
+    padding: 16px;
     border-bottom: 1px solid #eee;
 }
 
-.return-card label {
-    font-size: 14px;
-    font-weight: 600;
+.info-box {
+    background: #f8f9fc;
+    padding: 15px;
+    border-radius: 9px;
+    height: 100%;
+    border: 1px solid #edf0f4;
+}
+
+.info-box small {
+    display: block;
+    color: #777;
     margin-bottom: 7px;
 }
 
-.form-control,
-.form-select {
-    min-height: 40px;
-    font-size: 14px;
+.info-box h6 {
+    font-weight: 700;
+    margin: 0;
+    overflow-wrap: anywhere;
 }
 
-.table th {
-    background: #f1f4f8;
+.return-table {
+    min-width: 750px;
+}
+
+.return-table thead th {
+    background: #f5f7fa;
+    color: #555;
     font-size: 13px;
+    white-space: nowrap;
+    padding: 14px;
+}
+
+.return-table tbody td {
+    padding: 14px;
+}
+
+.product-name {
+    font-weight: 600;
+}
+
+.quantity-badge {
+    background: #e8f1ff;
+    color: #0d6efd;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.return-quantity {
+    min-width: 90px;
+    max-width: 110px;
+}
+
+.return-quantity:disabled {
+    background: #f1f1f1;
+}
+
+.price {
+    font-weight: 600;
     white-space: nowrap;
 }
 
-.table td {
-    min-width: 100px;
-}
-
-.table td:first-child {
-    min-width: 200px;
-}
-
-.total-input {
-    font-size: 22px;
-    font-weight: 700;
+.subtotal {
     color: #198754;
-    min-height: 50px;
+    white-space: nowrap;
+}
+
+.product-check {
+    width: 19px;
+    height: 19px;
+    cursor: pointer;
+}
+
+.summary-card {
+    border-left: 4px solid #198754;
+}
+
+.summary-card h4 {
+    font-weight: 700;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.summary-card h3 {
+    margin-top: 8px;
+    margin-bottom: 0;
 }
 
 .btn {
-    font-size: 14px;
+    border-radius: 8px;
+    font-weight: 600;
 }
 
-@media(max-width: 768px) {
+textarea {
+    resize: vertical;
+}
 
-    .return-header h4 {
-        font-size: 19px;
+@media (max-width: 767px) {
+
+    .container-fluid {
+        padding-left: 12px;
+        padding-right: 12px;
     }
 
-    .return-header {
+    .page-header h3 {
+        font-size: 21px;
+    }
+
+    .page-header p {
+        font-size: 12px;
+    }
+
+    .custom-card .card-header {
+        padding: 13px;
+    }
+
+    .custom-card .card-body {
+        padding: 13px;
+    }
+
+    .info-box {
+        padding: 11px;
+    }
+
+    .info-box h6 {
+        font-size: 13px;
+    }
+
+    .info-box small {
+        font-size: 11px;
+    }
+
+    .summary-card h4 {
+        font-size: 21px;
+    }
+
+    .summary-card h3 {
+        font-size: 24px;
+    }
+
+    .btn-lg {
+        font-size: 14px;
+        padding: 10px 15px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .page-header {
         align-items: flex-start;
     }
 
-    .return-card .card-body {
-        padding: 12px;
+    .page-header .btn {
+        font-size: 12px;
     }
 
-    #returnTable {
-        min-width: 750px;
+    .info-box h6 {
+        font-size: 12px;
     }
-
 }
 

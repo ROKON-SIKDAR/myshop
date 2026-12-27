@@ -103,27 +103,19 @@ if DATABASE_URL:
         )
     }
 
-elif os.environ.get('USE_LOCAL_POSTGRES') == 'True':
-    # Local PostgreSQL
+else:
+    # Local Computer PostgreSQL
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
             'NAME': 'myshop',
             'USER': 'postgres',
-            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
-            'HOST': '127.0.0.1',
+            'PASSWORD': 'YOUR_LOCAL_PASSWORD',
+            'HOST': 'localhost',
             'PORT': '5432',
         }
     }
 
-else:
-    # SQLite
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
 
 
 # Password validation
