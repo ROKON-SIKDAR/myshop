@@ -10,6 +10,8 @@ from datetime import timedelta
 from django.utils.dateparse import parse_date
 from datetime import datetime
 from datetime import date
+from django.core.exceptions import ValidationError
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from .models import *
 
 # Create your views here.
@@ -527,6 +529,7 @@ def purchase_delete(request, id):
 
     return redirect('purchase_history')
 
+
 @transaction.atomic
 def new_sale(request):
     search = request.GET.get('search', '').strip()
@@ -631,14 +634,17 @@ def new_sale(request):
                     product_obj.save()
             
 
-                total_amount -= discount
                 
                 if paid_amount < 0 or paid_amount > total_amount:
                     raise ValueError('invalide amount check')
-                due = total_amount - paid_amount
+                
+                grand_total = total_amount - discount
+                due = grand_total - paid_amount
 
-                if not customer_obj and paid_amount != total_amount:
-                   raise ValueError('Without customer, full payment is required')
+                if not customer_obj and paid_amount != grand_total:
+                   messages.warning(request, 'Without customer, please pay the exact amount.')
+                   transaction.set_rollback(True)
+                   return redirect('new_sale')
 
 
                 sale_obj.total_amount = total_amount
@@ -656,7 +662,7 @@ def new_sale(request):
 
                     
     except Exception as e:
-           messages.error(request, str(e))
+           messages.warning(request, str(e))
 
            return redirect('new_sale')
 
@@ -858,155 +864,256 @@ def customer_recipts(request, id):
 
 
 
+# @transaction.atomic
+# def salereturn(request, id):
+#     rtnSale = SaleReturn.objects.all().order_by('-id')
+#     try:
+#        sale_obj = Sale.objects.get(id=id)
+
+#     except Sale.DoesNotExist:
+#       messages.error(request, 'Sale not Found')
+#       return redirect('sale_list')
+
+#     if request.method == 'POST':
+#         product_list = request.POST.getlist('product')
+#         quantity_list = request.POST.getlist('quantity')
+#         price_list = request.POST.getlist('price')
+#         discount_list = request.POST.getlist('discount_list')
+#         total_discount = Decimal(request.POST.get('total_discount') or 0)
+#         note = request.POST.get('note')
+#         subtotal = Decimal(request.POST.get('subtotal') or 0)
+#         rtn_amount = Decimal(request.POST.get('rtn_amount') or 0)
+
+#         rtn_amount = Decimal(rtn_amount)
+#         subtotal = Decimal(subtotal)
+#         total_discount = Decimal(total_discount)
+
+#         returned = []
+
+
+
+#         for product, quantity, price, discount, in zip(product_list,
+#                                                        quantity_list,
+#                                                        price_list,
+#                                                        discount_list):
+
+#             already_returned = SaleReturnitem.objects.filter(salereturn__salereturn=sale_obj, product=product
+#                                                              ).aggregate(total=sum('quantity'))['total'] or Decimal('0')
+#             returned.append({
+#                 'product': product,
+#                 'quantity': quantity,
+#                 'price': price,
+#                 'discount': discount,
+#                 'already_returned': already_returned,
+#             })
+
+#             subtotal = quantity * price
+#             subtotal -= quantity * discount
+            
+
+#     return render(request, 'salereturn.html')
+
+
+
 @transaction.atomic
 def salereturn(request, id):
 
-    # Step 1: Sale Invoice খুঁজে বের করা
+    # 1. Find Sale Invoice
     try:
-        sale_obj = Sale.objects.get(id=id)
+        sale_obj = Sale.objects.select_for_update().get(id=id)
 
     except Sale.DoesNotExist:
-        messages.error(request, 'Sale Not Found')
+        messages.error(request, 'Sale Invoice Not Found')
         return redirect('sale_list')
 
-    # Step 2: POST Request
-    if request.method == 'POST':
-
-        product_list = request.POST.getlist('product')
-        quantity_list = request.POST.getlist('quantity')
-
-        note = request.POST.get('note', '')
-
-        # Step 3: Product ও Quantity সংখ্যা মিলানো
-        if len(product_list) != len(quantity_list):
-            messages.error(request, 'Invalid Return Data')
-            return redirect('salereturn', id=id)
-
-        if not product_list:
-            messages.error(request, 'Please Select Product')
-            return redirect('salereturn', id=id)
-
-        # Step 4: Return করার আগে সব হিসাব যাচাই
-        return_data = []
-        total_return_amount = Decimal('0.00')
-
-        for product_id, quantity_value in zip(
-            product_list, quantity_list
-        ):
-
-            try:
-                quantity = Decimal(quantity_value)
-
-                if quantity <= 0:
-                    raise ValueError
-
-                product = Product.objects.get(id=product_id)
-
-                # এই Invoice-এ Product কত পিস বিক্রি হয়েছিল
-                sale_item = SaleItems.objects.get(
-                    sale=sale_obj,
-                    product=product
-                )
-
-                sold_quantity = sale_item.quantity
-
-                # আগে কত পিস Return হয়েছে
-                already_returned = (
-                    SaleReturnitem.objects.filter(
-                        salereturn__salereturn=sale_obj,
-                        product=product
-                    ).aggregate(
-                        total=Sum('quantity')
-                    )['total'] or Decimal('0')
-                )
-
-                # এখন কত পিস Return করা যাবে
-                remaining_quantity = (
-                    sold_quantity - already_returned
-                )
-
-                if quantity > remaining_quantity:
-                    messages.error(
-                        request,
-                        f'{product.name}: Only '
-                        f'{remaining_quantity} pieces can be returned.'
-                    )
-                    return redirect('salereturn', id=id)
-
-                # Sale-এর Discount বাদ দিয়ে প্রকৃত বিক্রয়মূল্য
-                return_price = (
-                    sale_item.sale_price - sale_item.discount
-                )
-
-                if return_price < 0:
-                    messages.error(
-                        request,
-                        'Invalid Sale Discount'
-                    )
-                    return redirect('salereturn', id=id)
-
-                # Refund Amount
-                subtotal = quantity * return_price
-
-                total_return_amount += subtotal
-
-                return_data.append({
-                    'product': product,
-                    'quantity': quantity,
-                    'price': return_price,
-                    'subtotal': subtotal,
-                })
-
-            except (
-                Product.DoesNotExist,
-                SaleItems.DoesNotExist,
-                ValueError,
-                InvalidOperation
-            ):
-                messages.error(request, 'Invalid Product or Quantity')
-                return redirect('salereturn', id=id)
-
-        # Step 5: Return Invoice তৈরি
-        return_obj = SaleReturn.objects.create(
-            salereturn=sale_obj,
-            rtn_amount=total_return_amount,
-            note=note
-        )
-
-        # Step 6: Return Items তৈরি এবং Stock বৃদ্ধি
-        for item in return_data:
-
-            SaleReturnitem.objects.create(
-                salereturn=return_obj,
-                product=item['product'],
-                quantity=item['quantity'],
-                price=item['price'],
-                subtotal=item['subtotal']
-            )
-
-            # Product Stock বৃদ্ধি
-            product = item['product']
-            product.quantity += item['quantity']
-            product.save(update_fields=['quantity'])
-
-        messages.success(
-            request,
-            'Sale Return Successfully Completed!'
-        )
-
-        return redirect('sale_list')
-
-    # Step 7: GET Request
+    # 2. Get Sale Products
     sale_items = SaleItems.objects.filter(
         sale=sale_obj
     ).select_related('product')
 
+    return_products = []
+
+    for item in sale_items:
+
+        # Already returned quantity
+        already_returned = SaleReturnitem.objects.filter(
+            salereturn__salereturn=sale_obj,
+            product=item.product
+        ).aggregate(
+            total=Sum('quantity')
+        )['total'] or Decimal('0')
+
+        # Remaining quantity
+        remaining = item.quantity - already_returned
+
+        return_products.append({
+            'item': item,
+            'already_returned': already_returned,
+            'remaining': remaining,
+        })
+
+    # 3. POST: Save Return
+    if request.method == 'POST':
+
+        product_ids = request.POST.getlist('product')
+        quantities = request.POST.getlist('quantity')
+
+        if len(product_ids) != len(quantities):
+            messages.error(request, 'Invalid Return Data')
+            return redirect('salereturn', id=id)
+
+        try:
+            # Collect return products
+            selected_products = {}
+
+            for product_id, qty in zip(product_ids, quantities):
+
+                product_id = int(product_id)
+                qty = Decimal(qty or '0')
+
+                if qty < 0:
+                    raise ValidationError('Invalid quantity')
+
+                if qty == 0:
+                    continue
+
+                # Combine duplicate product rows
+                selected_products[product_id] = (
+                    selected_products.get(product_id, Decimal('0')) + qty
+                )
+
+            if not selected_products:
+                raise ValidationError('Please select at least one product')
+
+            # Original invoice subtotal before invoice discount
+            invoice_subtotal = sum(
+                (
+                    item.quantity * item.sale_price - item.discount
+                    for item in sale_items
+                ),
+                Decimal('0')
+            )
+
+            if invoice_subtotal <= 0:
+                raise ValidationError('Invalid Invoice Subtotal')
+
+            return_data = []
+            total_return = Decimal('0')
+
+            # 4. Validate and Calculate Every Product
+            for product_id, return_qty in selected_products.items():
+
+                try:
+                    sale_item = sale_items.get(product_id=product_id)
+
+                except SaleItems.DoesNotExist:
+                    raise ValidationError('Product not found in this invoice')
+
+                # Already returned quantity
+                already_returned = SaleReturnitem.objects.filter(
+                    salereturn__salereturn=sale_obj,
+                    product_id=product_id
+                ).aggregate(
+                    total=Sum('quantity')
+                )['total'] or Decimal('0')
+
+                remaining = sale_item.quantity - already_returned
+
+                # Check return quantity
+                if return_qty <= 0 or return_qty > remaining:
+                    raise ValidationError(
+                        f'{sale_item.product.name}: Maximum return quantity is {remaining}'
+                    )
+
+                # Lock Product Stock
+                product = Product.objects.select_for_update().get(
+                    id=product_id
+                )
+
+                # Product Discount (Proportional)
+                product_discount = (
+                    sale_item.discount * return_qty / sale_item.quantity
+                ).quantize(
+                    Decimal('0.01'),
+                    rounding=ROUND_HALF_UP
+                )
+
+                # Amount after product discount
+                product_amount = (
+                    return_qty * sale_item.sale_price
+                ) - product_discount
+
+                # Proportional Invoice Discount
+                invoice_discount = (
+                    sale_obj.discount * product_amount / invoice_subtotal
+                ).quantize(
+                    Decimal('0.01'),
+                    rounding=ROUND_HALF_UP
+                )
+
+                # Final Return Subtotal
+                subtotal = (
+                    product_amount - invoice_discount
+                ).quantize(
+                    Decimal('0.01'),
+                    rounding=ROUND_HALF_UP
+                )
+
+                if subtotal < 0:
+                    raise ValidationError('Invalid return amount')
+
+                return_data.append({
+                    'product': product,
+                    'quantity': return_qty,
+                    'price': sale_item.sale_price,
+                    'product_discount': product_discount,
+                    'invoice_discount': invoice_discount,
+                    'subtotal': subtotal,
+                })
+
+                total_return += subtotal
+
+            # 5. Create Return Invoice
+            return_obj = SaleReturn.objects.create(
+                salereturn=sale_obj,
+                rtn_amount=total_return,
+                note=request.POST.get('note', '').strip()
+            )
+
+            # 6. Create Return Items & Add Stock
+            for data in return_data:
+
+                SaleReturnitem.objects.create(
+                    salereturn=return_obj,
+                    product=data['product'],
+                    quantity=data['quantity'],
+                    price=data['price'],
+                    product_discount=data['product_discount'],
+                    invoice_discount=data['invoice_discount'],
+                    subtotal=data['subtotal']
+                )
+
+                # Increase Product Stock
+                data['product'].quantity += data['quantity']
+                data['product'].save(update_fields=['quantity'])
+
+            messages.success(
+                request,
+                f'Return Successful! Return Invoice: {return_obj.return_number}'
+            )
+
+            return redirect('salereturn_view')
+
+        except (ValidationError, ValueError, InvalidOperation, Product.DoesNotExist) as e:
+
+            messages.error(request, str(e))
+            return redirect('salereturn', id=id)
+
+    # 7. GET: Show Return Page
     return render(request, 'salereturn.html', {
         'sale_obj': sale_obj,
-        'sale_items': sale_items,
+        'return_products': return_products,
     })
-
-
 
 
 
@@ -1017,6 +1124,7 @@ def salereturn_view(request):
     return render(request, 'salereturn_view.html', {
         'salereturn': salereturn
     })
+
 
 
 

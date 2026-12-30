@@ -9,67 +9,83 @@
 
     <title>Sale Return | MyShop</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <!-- Bootstrap 5.3.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-          rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'css/salereturn.css' %}">
 </head>
 
 <body>
 
-<div class="container-fluid py-4">
+<div class="container-fluid page-container">
 
     <!-- Header -->
-    <div class="page-header mb-4">
+    <div class="page-header">
+
         <div>
-            <h3 class="fw-bold mb-1">
-                <i class="bi bi-arrow-return-left"></i>
+            <h3>
+                <i class="bi bi-arrow-return-left text-primary"></i>
                 Sale Return
             </h3>
-            <p class="text-muted mb-0">
-                Return products from existing sale invoice
-            </p>
+            <p>Return products from an existing sale invoice.</p>
         </div>
 
         <a href="{% url 'sale_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back
+            <i class="bi bi-arrow-left"></i>
+            Back to Sales
         </a>
+
     </div>
+
 
     <!-- Messages -->
     {% if messages %}
         {% for message in messages %}
             <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
                 {{ message }}
-                <button type="button" class="btn-close"
-                        data-bs-dismiss="alert"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         {% endfor %}
     {% endif %}
 
+
     <!-- Invoice Information -->
     <div class="card custom-card mb-4">
-        <div class="card-header">
-            <h5 class="mb-0 fw-bold">
-                <i class="bi bi-receipt"></i>
-                Invoice Information
-            </h5>
-        </div>
 
-        <div class="card-body">
+        <div class="card-body p-3 p-md-4">
+
+            <div class="section-heading">
+                <h5>
+                    <i class="bi bi-receipt text-primary"></i>
+                    Invoice Information
+                </h5>
+
+                <span class="invoice-badge">
+                    {{ sale_obj.invoice_number }}
+                </span>
+            </div>
+
             <div class="row g-3">
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-lg-3">
                     <div class="info-box">
                         <small>Invoice Number</small>
                         <h6>{{ sale_obj.invoice_number }}</h6>
                     </div>
                 </div>
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-lg-3">
+                    <div class="info-box">
+                        <small>Sale Date</small>
+                        <h6>{{ sale_obj.sale_date|date:"d M Y" }}</h6>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
                     <div class="info-box">
                         <small>Customer</small>
                         <h6>
@@ -82,195 +98,283 @@
                     </div>
                 </div>
 
-                <div class="col-6 col-md-3">
+                <div class="col-6 col-lg-3">
                     <div class="info-box">
-                        <small>Sale Date</small>
-                        <h6>{{ sale_obj.sale_date }}</h6>
-                    </div>
-                </div>
-
-                <div class="col-6 col-md-3">
-                    <div class="info-box">
-                        <small>Total Amount</small>
-                        <h6>{{ sale_obj.total }}</h6>
+                        <small>Invoice Total</small>
+                        <h6 class="text-primary">
+                            {{ sale_obj.total|floatformat:2 }}
+                        </h6>
                     </div>
                 </div>
 
             </div>
+
+            <hr>
+
+            <div class="invoice-discount-info">
+                <span>Invoice Discount</span>
+                <strong>
+                    {{ sale_obj.discount|default:0|floatformat:2 }}
+                </strong>
+            </div>
+
         </div>
     </div>
 
+
     <!-- Return Form -->
-    <form method="POST" id="returnForm">
+    <form method="POST" id="returnForm"
+          data-invoice-discount="{{ sale_obj.discount|default:0 }}">
+
         {% csrf_token %}
 
+
+        <!-- Products -->
         <div class="card custom-card mb-4">
 
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold">
-                    <i class="bi bi-box-seam"></i>
-                    Select Return Products
-                </h5>
+            <div class="card-header custom-card-header">
+
+                <div>
+                    <h5>Return Products</h5>
+                    <p>Select the quantity you want to return.</p>
+                </div>
 
                 <span class="badge text-bg-primary">
-                    {{ sale_items|length }} Products
+                    {{ return_products|length }} Products
                 </span>
-            </div>
-
-            <div class="card-body">
-
-                <div class="table-responsive">
-                    <table class="table align-middle return-table">
-
-                        <thead>
-                            <tr>
-                                <th>Product</th>
-                                <th>Sold Qty</th>
-                                <th>Return Qty</th>
-                                <th>Return Price</th>
-                                <th>Return Amount</th>
-                                <th>Select</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                        {% for item in sale_items %}
-
-                            <tr class="product-row"
-                                data-price="{{ item.sale_price|add:0 }}">
-
-                                <td>
-                                    <div class="product-name">
-                                        {{ item.product.name }}
-                                    </div>
-                                    <small class="text-muted">
-                                        {{ item.product.brand }}
-                                    </small>
-                                </td>
-
-                                <td>
-                                    <span class="quantity-badge">
-                                        {{ item.quantity }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <input type="hidden"
-                                           class="product-id"
-                                           value="{{ item.product.id }}">
-
-                                    <input type="hidden"
-                                           class="sold-quantity"
-                                           value="{{ item.quantity }}">
-
-                                    <input type="hidden"
-                                           class="return-price"
-                                           value="{{ item.sale_price|add:0 }}">
-
-                                    <input type="number"
-                                           class="form-control return-quantity"
-                                           name="quantity"
-                                           min="0"
-                                           max="{{ item.quantity }}"
-                                           step="any"
-                                           value="0"
-                                           disabled>
-                                </td>
-
-                                <td>
-                                    <span class="price">
-                                        {{ item.sale_price }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <strong class="subtotal">
-                                        0.00
-                                    </strong>
-                                </td>
-
-                                <td>
-                                    <input type="checkbox"
-                                           class="form-check-input product-check"
-                                           aria-label="Select {{ item.product.name }}">
-                                </td>
-
-                            </tr>
-
-                        {% empty %}
-
-                            <tr>
-                                <td colspan="6" class="text-center py-4">
-                                    No products found in this invoice.
-                                </td>
-                            </tr>
-
-                        {% endfor %}
-
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Note -->
-                <div class="mt-4">
-                    <label class="form-label fw-semibold">
-                        Return Note
-                    </label>
-
-                    <textarea name="note"
-                              class="form-control"
-                              rows="3"
-                              placeholder="Enter return reason or note..."></textarea>
-                </div>
 
             </div>
+
+
+            <div class="table-responsive">
+
+                <table class="table return-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Sold</th>
+                            <th>Returned</th>
+                            <th>Remaining</th>
+                            <th>Sale Price</th>
+                            <th>Item Discount</th>
+                            <th>Return Qty</th>
+                            <th>Invoice Discount</th>
+                            <th>Refund Amount</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for row in return_products %}
+
+                        <tr class="return-row"
+
+                            data-sale-qty="{{ row.item.quantity }}"
+
+                            data-sale-price="{{ row.item.sale_price }}"
+
+                            data-item-discount="{{ row.item.discount|default:0 }}"
+
+                            data-remaining="{{ row.remaining }}">
+
+                            <!-- Product -->
+                            <td>
+                                <div class="product-name">
+                                    {{ row.item.product.name }}
+                                </div>
+
+                                <small class="text-muted">
+                                    {{ row.item.product.brand|default:"" }}
+                                </small>
+
+                                <input type="hidden"
+                                       name="product"
+                                       value="{{ row.item.product.id }}">
+                            </td>
+
+
+                            <!-- Sold -->
+                            <td>{{ row.item.quantity }}</td>
+
+
+                            <!-- Returned -->
+                            <td>
+                                <span class="returned-badge">
+                                    {{ row.already_returned }}
+                                </span>
+                            </td>
+
+
+                            <!-- Remaining -->
+                            <td>
+                                {% if row.remaining > 0 %}
+                                    <span class="remaining-badge">
+                                        {{ row.remaining }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-secondary">
+                                        Completed
+                                    </span>
+                                {% endif %}
+                            </td>
+
+
+                            <!-- Sale Price -->
+                            <td>
+                                {{ row.item.sale_price|floatformat:2 }}
+                            </td>
+
+
+                            <!-- Item Discount -->
+                            <td class="text-danger">
+                                {{ row.item.discount|default:0|floatformat:2 }}
+                            </td>
+
+
+                            <!-- Return Quantity -->
+                            <td>
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    class="form-control return-qty"
+                                    min="0"
+                                    max="{{ row.remaining }}"
+                                    step="0.01"
+                                    value="0"
+                                    {% if row.remaining <= 0 %}disabled{% endif %}
+                                >
+                            </td>
+
+
+                            <!-- Invoice Discount Allocation -->
+                            <td class="text-danger">
+                                <span class="invoice-discount-row">0.00</span>
+                            </td>
+
+
+                            <!-- Refund -->
+                            <td class="fw-bold text-success">
+                                <span class="row-total">0.00</span>
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <i class="bi bi-inbox fs-1 text-muted"></i>
+                                <p class="text-muted mt-2">
+                                    No products found.
+                                </p>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </div>
 
-        <!-- Summary -->
-        <div class="card custom-card summary-card mb-4">
-            <div class="card-body">
 
-                <div class="row align-items-center g-3">
+        <!-- Bottom Section -->
+        <div class="row g-4">
 
-                    <div class="col-6 col-md-4">
-                        <small class="text-muted">Selected Products</small>
-                        <h4 id="selectedCount">0</h4>
-                    </div>
+            <!-- Note -->
+            <div class="col-lg-7">
 
-                    <div class="col-6 col-md-4">
-                        <small class="text-muted">Total Return Quantity</small>
-                        <h4 id="totalQuantity">0</h4>
-                    </div>
+                <div class="card custom-card h-100">
 
-                    <div class="col-12 col-md-4">
-                        <small class="text-muted">Total Refund Amount</small>
-                        <h3 class="text-success fw-bold">
-                            <span id="grandTotal">0.00</span>
-                        </h3>
+                    <div class="card-body p-3 p-md-4">
+
+                        <h5 class="mb-3">
+                            <i class="bi bi-pencil-square text-primary"></i>
+                            Return Note
+                        </h5>
+
+                        <textarea
+                            name="note"
+                            class="form-control note-input"
+                            rows="5"
+                            maxlength="300"
+                            placeholder="Enter return reason or additional notes..."></textarea>
+
+                        <small class="text-muted">
+                            Maximum 300 characters.
+                        </small>
+
                     </div>
 
                 </div>
 
             </div>
-        </div>
 
-        <!-- Submit -->
-        <div class="d-flex justify-content-end gap-2 flex-wrap">
 
-            <a href="{% url 'sale_list' %}"
-               class="btn btn-outline-secondary btn-lg">
-                Cancel
-            </a>
+            <!-- Summary -->
+            <div class="col-lg-5">
 
-            <button type="submit"
-                    class="btn btn-success btn-lg"
-                    id="submitBtn">
+                <div class="card custom-card summary-card">
 
-                <i class="bi bi-check-circle"></i>
-                Complete Return
+                    <div class="card-body p-3 p-md-4">
 
-            </button>
+                        <h5 class="mb-4">
+                            <i class="bi bi-calculator text-primary"></i>
+                            Return Summary
+                        </h5>
+
+                        <div class="summary-line">
+                            <span>Selected Products</span>
+                            <strong id="selectedCount">0</strong>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Total Return Quantity</span>
+                            <strong id="totalQty">0</strong>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Item Discount</span>
+                            <strong id="totalItemDiscount">0.00</strong>
+                        </div>
+
+                        <div class="summary-line">
+                            <span>Invoice Discount</span>
+                            <strong id="totalInvoiceDiscount">0.00</strong>
+                        </div>
+
+                        <hr>
+
+                        <div class="summary-total">
+                            <span>Total Refund Amount</span>
+                            <h3 id="grandTotal">0.00</h3>
+                        </div>
+
+
+                        <button type="submit"
+                                class="btn btn-primary btn-lg w-100 mt-4"
+                                id="submitBtn">
+
+                            <i class="bi bi-check-circle me-2"></i>
+                            Confirm Sale Return
+
+                        </button>
+
+                        <p class="text-muted text-center small mt-3 mb-0">
+                            <i class="bi bi-info-circle"></i>
+                            Returned quantity will be added to stock.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </div>
 
@@ -278,9 +382,269 @@
 
 </div>
 
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<script src="{% static 'js/salereturn.js' %}"></script>
+
+<!-- Return Calculation -->
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const rows = document.querySelectorAll('.return-row');
+
+    const form = document.getElementById('returnForm');
+
+    const grandTotal = document.getElementById('grandTotal');
+    const totalQty = document.getElementById('totalQty');
+
+    const selectedCount = document.getElementById('selectedCount');
+
+    const totalItemDiscount = document.getElementById('totalItemDiscount');
+    const totalInvoiceDiscount = document.getElementById('totalInvoiceDiscount');
+
+
+    const invoiceDiscount = parseFloat(
+        form.dataset.invoiceDiscount
+    ) || 0;
+
+
+    function money(value) {
+
+        return Math.round(
+            (value + Number.EPSILON) * 100
+        ) / 100;
+
+    }
+
+
+    /*
+       Calculate original invoice subtotal
+       after item discounts but before invoice discount.
+    */
+
+    let invoiceBaseAmount = 0;
+
+    rows.forEach(function (row) {
+
+        const qty = parseFloat(row.dataset.saleQty) || 0;
+
+        const price = parseFloat(row.dataset.salePrice) || 0;
+
+        const itemDiscount = parseFloat(row.dataset.itemDiscount) || 0;
+
+        const lineAmount = qty * (price - itemDiscount);
+
+        invoiceBaseAmount += lineAmount;
+
+    });
+
+
+    function calculateReturn() {
+
+        let refundTotal = 0;
+
+        let quantityTotal = 0;
+
+        let selected = 0;
+
+        let itemDiscountTotal = 0;
+
+        let invoiceDiscountTotal = 0;
+
+
+        rows.forEach(function (row) {
+
+            const input = row.querySelector('.return-qty');
+
+            const qty = parseFloat(input.value) || 0;
+
+            const saleQty = parseFloat(row.dataset.saleQty) || 0;
+
+            const salePrice = parseFloat(row.dataset.salePrice) || 0;
+
+            const itemDiscount = parseFloat(row.dataset.itemDiscount) || 0;
+
+            const remaining = parseFloat(row.dataset.remaining) || 0;
+
+
+            const rowTotal = row.querySelector('.row-total');
+
+            const invoiceDiscountElement = row.querySelector('.invoice-discount-row');
+
+
+            if (qty < 0 || qty > remaining) {
+
+                input.classList.add('is-invalid');
+
+                rowTotal.textContent = '0.00';
+
+                invoiceDiscountElement.textContent = '0.00';
+
+                return;
+
+            }
+
+
+            input.classList.remove('is-invalid');
+
+
+            if (qty > 0 && saleQty > 0 && invoiceBaseAmount > 0) {
+
+                // 1. Item Discount
+                // Item discount is per unit.
+
+                const itemDiscountAmount = money(
+                    qty * itemDiscount
+                );
+
+
+                // 2. Amount after Item Discount
+
+                const productAmount = money(
+                    qty * (salePrice - itemDiscount)
+                );
+
+
+                // 3. Allocate Invoice Discount proportionally
+
+                const originalLineAmount = money(
+                    saleQty * (salePrice - itemDiscount)
+                );
+
+
+                const allocatedInvoiceDiscount = money(
+                    invoiceDiscount *
+                    productAmount /
+                    invoiceBaseAmount
+                );
+
+
+                // 4. Final Refund Amount
+
+                const refundAmount = money(
+                    productAmount - allocatedInvoiceDiscount
+                );
+
+
+                rowTotal.textContent = refundAmount.toFixed(2);
+
+                invoiceDiscountElement.textContent =
+                    allocatedInvoiceDiscount.toFixed(2);
+
+
+                refundTotal += refundAmount;
+
+                itemDiscountTotal += itemDiscountAmount;
+
+                invoiceDiscountTotal += allocatedInvoiceDiscount;
+
+                quantityTotal += qty;
+
+                selected++;
+
+            } else {
+
+                rowTotal.textContent = '0.00';
+
+                invoiceDiscountElement.textContent = '0.00';
+
+            }
+
+        });
+
+
+        grandTotal.textContent = money(refundTotal).toFixed(2);
+
+        totalQty.textContent = quantityTotal;
+
+        selectedCount.textContent = selected;
+
+        totalItemDiscount.textContent =
+            money(itemDiscountTotal).toFixed(2);
+
+        totalInvoiceDiscount.textContent =
+            money(invoiceDiscountTotal).toFixed(2);
+
+    }
+
+
+    rows.forEach(function (row) {
+
+        const input = row.querySelector('.return-qty');
+
+        input.addEventListener('input', calculateReturn);
+
+    });
+
+
+    form.addEventListener('submit', function (event) {
+
+        let hasInvalid = false;
+
+        let hasQuantity = false;
+
+
+        rows.forEach(function (row) {
+
+            const input = row.querySelector('.return-qty');
+
+            const qty = parseFloat(input.value) || 0;
+
+            const max = parseFloat(input.max) || 0;
+
+
+            if (qty < 0 || qty > max) {
+
+                hasInvalid = true;
+
+                input.classList.add('is-invalid');
+
+            }
+
+
+            if (qty > 0) {
+
+                hasQuantity = true;
+
+            }
+
+        });
+
+
+        if (hasInvalid || !hasQuantity) {
+
+            event.preventDefault();
+
+            if (!hasQuantity) {
+
+                alert('Please select at least one product.');
+
+            } else {
+
+                alert('Please enter a valid return quantity.');
+
+            }
+
+            return;
+
+        }
+
+
+        if (!confirm('Are you sure you want to confirm this return?')) {
+
+            event.preventDefault();
+
+        }
+
+    });
+
+
+    calculateReturn();
+
+});
+
+</script>
 
 </body>
 </html>

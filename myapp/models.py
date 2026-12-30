@@ -206,7 +206,7 @@ class SaleItems(models.Model):
         return self.product.name
 
     def save(self, *args, **kwargs):
-        self.subtotal = self.quantity * self.sale_price - self.discount
+        self.subtotal = (self.quantity * self.sale_price) - (self.quantity * self.discount)
         super().save(*args, **kwargs)
 
 
@@ -238,6 +238,8 @@ class SaleReturnitem(models.Model):
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name='salereturnproduct')
     quantity = models.DecimalField(max_digits=12, decimal_places=2)
     price = models.DecimalField(max_digits=12, decimal_places=2)
+    product_discount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    invoice_discount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     subtotal = models.DecimalField(max_digits=12, decimal_places=2)
 
 

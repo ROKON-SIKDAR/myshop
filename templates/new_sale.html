@@ -1022,7 +1022,6 @@ invoiceDiscount.addEventListener('input', calculateTotal);
 
 paidAmount.addEventListener('input', calculateTotal);
 
-
 // ========================================
 // FORM VALIDATION
 // ========================================
@@ -1049,7 +1048,7 @@ saleForm.addEventListener('submit', function(event) {
     });
 
 
-    // Recalculate
+    // Recalculate total
     calculateTotal();
 
 
@@ -1058,6 +1057,10 @@ saleForm.addEventListener('submit', function(event) {
 
     let invalid = remainingRows.length === 0;
 
+
+    // ========================================
+    // PRODUCT VALIDATION
+    // ========================================
 
     remainingRows.forEach(row => {
 
@@ -1099,11 +1102,17 @@ saleForm.addEventListener('submit', function(event) {
             itemDiscount > price
 
         ) {
+
             invalid = true;
+
         }
 
     });
 
+
+    // ========================================
+    // PAYMENT VALIDATION
+    // ========================================
 
     const subtotal =
         Number(document.getElementById('subtotal').value);
@@ -1118,6 +1127,7 @@ saleForm.addEventListener('submit', function(event) {
         Number(paidAmount.value);
 
 
+    // General validation
     if (
 
         invalid ||
@@ -1128,19 +1138,67 @@ saleForm.addEventListener('submit', function(event) {
 
         discount > subtotal ||
 
+        !Number.isFinite(total) ||
+
         total < 0 ||
 
         !Number.isFinite(paid) ||
 
-        paid < 0 ||
-
-        paid > total
+        paid < 0
 
     ) {
 
         event.preventDefault();
 
         alert('Please check product and payment information.');
+
+        return;
+
+    }
+
+
+    // ========================================
+    // PAID CANNOT EXCEED TOTAL
+    // ========================================
+
+    if (paid > total) {
+
+        event.preventDefault();
+
+        alert(
+            'Warning! Paid Amount cannot be greater than Total Amount.'
+        );
+
+        paidAmount.focus();
+
+        return;
+
+    }
+
+
+    // ========================================
+    // WALK-IN CUSTOMER VALIDATION
+    // ========================================
+
+    const selectedCustomerId =
+        customerId.value.trim();
+
+
+    if (!selectedCustomerId && paid !== total) {
+
+        event.preventDefault();
+
+        alert(
+            'Warning! Walk-in Customer requires full payment.\n\n' +
+            'Total Amount: ' + total.toFixed(2) + '\n' +
+            'Paid Amount: ' + paid.toFixed(2) + '\n' +
+            'Required Payment: ' + total.toFixed(2) + '\n\n' +
+            'Please enter the full payment amount.'
+        );
+
+        paidAmount.focus();
+
+        paidAmount.select();
 
         return;
 
